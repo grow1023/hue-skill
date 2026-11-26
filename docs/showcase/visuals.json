@@ -2,48 +2,6 @@
   "schemaVersion": 1,
   "visuals": [
     {
-      "path": "assets/zh/hero.png",
-      "width": 1600,
-      "height": 900,
-      "kind": "explanatory-diagram",
-      "locale": "zh"
-    },
-    {
-      "path": "assets/zh/architecture.png",
-      "width": 1600,
-      "height": 900,
-      "kind": "explanatory-diagram",
-      "locale": "zh"
-    },
-    {
-      "path": "assets/zh/og.png",
-      "width": 1200,
-      "height": 630,
-      "kind": "explanatory-diagram",
-      "locale": "zh"
-    },
-    {
-      "path": "assets/zh/gallery-1.png",
-      "width": 1200,
-      "height": 1200,
-      "kind": "explanatory-diagram",
-      "locale": "zh"
-    },
-    {
-      "path": "assets/zh/gallery-2.png",
-      "width": 1200,
-      "height": 1200,
-      "kind": "explanatory-diagram",
-      "locale": "zh"
-    },
-    {
-      "path": "assets/zh/gallery-3.png",
-      "width": 1200,
-      "height": 1200,
-      "kind": "explanatory-diagram",
-      "locale": "zh"
-    },
-    {
       "path": "assets/hero.png",
       "width": 1600,
       "height": 900,
@@ -168,6 +126,48 @@
       "height": 1200,
       "kind": "explanatory-diagram",
       "locale": "ja"
+    },
+    {
+      "path": "assets/zh/hero.png",
+      "width": 1600,
+      "height": 900,
+      "kind": "explanatory-diagram",
+      "locale": "zh"
+    },
+    {
+      "path": "assets/zh/architecture.png",
+      "width": 1600,
+      "height": 900,
+      "kind": "explanatory-diagram",
+      "locale": "zh"
+    },
+    {
+      "path": "assets/zh/og.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "explanatory-diagram",
+      "locale": "zh"
+    },
+    {
+      "path": "assets/zh/gallery-1.png",
+      "width": 1200,
+      "height": 1200,
+      "kind": "explanatory-diagram",
+      "locale": "zh"
+    },
+    {
+      "path": "assets/zh/gallery-2.png",
+      "width": 1200,
+      "height": 1200,
+      "kind": "explanatory-diagram",
+      "locale": "zh"
+    },
+    {
+      "path": "assets/zh/gallery-3.png",
+      "width": 1200,
+      "height": 1200,
+      "kind": "explanatory-diagram",
+      "locale": "zh"
     }
   ]
 }

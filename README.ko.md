@@ -6,7 +6,7 @@
 
 ![hue-skill: 설명용 도식이며 실제 앱 화면이 아닙니다](assets/ko/hero.png)
 
-0.1.0 · MIT
+0.2.0 · MIT
 
 ## 왜 쓰나요
 
@@ -32,7 +32,7 @@ bash ~/.claude/skills/hue/gates/verify_hue.sh
 
 ## 어떻게 작동하나요
 
-`hue`는 호출될 때마다 한 가지를 판단한 뒤, 받은 인자를 그대로 `openhue`에 넘깁니다. 중계 경로는 지금 네트워크에서 브리지가 응답하지 않고 중계 컴퓨터가 지정되어 있을 때만 실행됩니다.
+`hue`는 호출될 때마다 경로를 한 번 정하고, 받은 인자를 바꾸지 않고 `openhue`에 넘깁니다. 중계 경로는 지금 네트워크에서 브리지가 응답하지 않고 중계 호스트가 설정되어 있을 때만 씁니다. `HUE_ROUTE=local`이나 `HUE_ROUTE=relay`를 지정하면 확인을 건너뜁니다.
 
 ![어떻게 작동하나요: 설명용 도식이며 실제 앱 화면이 아닙니다](assets/ko/architecture.png)
 
@@ -46,7 +46,7 @@ bash ~/.claude/skills/hue/gates/verify_hue.sh
 
 ### openhue 실행
 
-직접 경로에서는 이 컴퓨터에서 `openhue`가 실행됩니다. 중계 경로에서는 `hue`가 인자를 하나씩 따옴표 처리한 뒤 중계 컴퓨터에서 `openhue`를 실행합니다. SSH 연결은 다음 명령을 위해 2분 동안 유지됩니다.
+직접 경로에서는 이 컴퓨터에서 `openhue`를 실행합니다. 중계 경로에서는 인자를 하나씩 인용해서 중계 호스트의 `openhue`를 실행합니다. `hue mcp`도 같은 경로로 `openhue`의 MCP 서버를 시작합니다.
 
 ## 사용 예시
 
@@ -58,9 +58,9 @@ Claude Code에 "거실을 40퍼센트로 해 줘"라고 말합니다. 스킬이 
 
 다른 네트워크에 있을 때는 같은 요청이 중계 컴퓨터를 거쳐 갑니다. 집을 나설 때 설정을 바꿀 필요가 없습니다.
 
-### 스크립트나 훅에서 쓰기
+### 어느 클라이언트에서나 사용
 
-`hue`는 일반 명령이어서 셸 스크립트나 Claude Code 훅에서 호출할 수 있습니다. 예를 들어 긴 작업이 끝났을 때 조명을 바꿀 수 있습니다.
+Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를 들어 긴 작업이 끝나면 조명을 바꿀 수 있습니다. Claude Desktop과 Cursor는 셸 명령을 실행하지 못하므로 `hue mcp-config`의 출력을 MCP 설정에 넣습니다. 그러면 이 클라이언트들이 `hue mcp`를 시작합니다.
 
 ![집 안과 밖에서 같은 명령: 설명용 도식이며 실제 앱 화면이 아닙니다](assets/ko/gallery-1.png)
 
@@ -78,15 +78,19 @@ Claude Code에 "거실을 40퍼센트로 해 줘"라고 말합니다. 스킬이 
 
 - 브리지 키가 있으면 조명을 제어할 수 있습니다. 키는 각 컴퓨터의 `~/.openhue/config.yaml`에 남습니다. 이 폴더로 복사하지 마십시오. 키처럼 보이는 문자열이 이 폴더에 있으면 검사가 실패합니다. 이 스킬은 클라우드 서비스로 아무것도 보내지 않습니다. 조명은 실제 방을 바꾸므로, SKILL.md는 모든 조명을 바꾸기 전에 대상을 먼저 말하라고 에이전트에게 지시합니다.
 
+- Hue 클라우드 Remote API는 넣지 않았습니다. 집에 항상 켜져 있는 컴퓨터가 없으면 집 밖에서 브리지에 연결할 수 없습니다.
+
 ## 검증 상태
 
 - **실행 확인**: 검사 스크립트 `gates/verify_hue.sh`를 실행했고 종료 코드 0으로 끝났습니다. 스크립트 문법, 자체 시험, 경로 출력, SKILL.md 머리말, 폴더에 키처럼 보이는 문자열이 없는지를 확인합니다.
 - **실행 확인**: 브리지가 없는 네트워크에서 `hue`가 중계 경로를 골랐고, 중계 컴퓨터를 거쳐 `openhue version`이 응답했습니다. 공백, 세미콜론, 셸 명령이 든 인자는 원격 `openhue`에 인자 하나로 전달되었고 실행되지 않았습니다.
-- **문서 기준**: 아직 시험하지 않은 것: 실제 조명을 바꾸는 동작과, 브리지 네트워크에서의 직접 경로입니다. 명령 예시는 openhue-cli 소스를 따랐으며, 브리지를 상대로 실행해 보지는 않았습니다.
+- **실행 확인**: 중계 경로로 `hue set room`을 실행해 방 하나의 밝기를 29%에서 60%로 바꿨다가 되돌렸습니다. `hue get light`가 두 값을 모두 보여 주었고, 다른 방의 조명은 바뀌지 않았습니다.
+- **실행 확인**: `hue mcp`는 중계 경로에서 MCP `initialize`와 `tools/list` 요청에 응답했습니다. 자체 시험은 경로 확인 단계가 표준 입력에서 MCP 요청을 읽지 않는지 검사합니다.
+- **문서 기준**: 아직 시험하지 않은 것: 브리지 네트워크에서의 직접 경로, Claude Desktop이나 Cursor에 MCP를 등록한 사용, 색과 장면 명령입니다.
 
 ## 다음 단계
 
-에이전트가 따르는 절차는 `SKILL.md`에, 경로를 고르는 방식은 `bin/hue`(약 40줄)에 있습니다. 조명 명령 자체는 openhue-cli(https://github.com/openhue/openhue-cli)의 것입니다. openhue-cli도 조명 제어용 에이전트 스킬을 직접 제공합니다. 집 네트워크 안에서만 쓴다면 그 스킬로 충분합니다. 이 저장소가 더하는 것은 직접 경로와 중계 경로 가운데 하나를 고르는 부분입니다.
+에이전트가 따르는 절차는 `SKILL.md`에, 경로를 고르는 방식은 `bin/hue`(약 45줄)에 있습니다. 조명 명령 자체는 openhue-cli(https://github.com/openhue/openhue-cli)의 것입니다. openhue-cli도 조명 제어용 에이전트 스킬을 직접 제공합니다. 집 네트워크 안에서만 쓴다면 그 스킬로 충분합니다. 이 저장소가 더하는 것은 직접 경로와 중계 경로 가운데 하나를 고르는 부분입니다.
 
 <details>
 <summary>근거 목록</summary>
@@ -94,34 +98,39 @@ Claude Code에 "거실을 40퍼센트로 해 줘"라고 말합니다. 스킬이 
 [JSON](docs/showcase/sources.json)
 
 - `ev-routes`: `SKILL.md`, L13–L21 (문서 기준)
-- `ev-procedure`: `SKILL.md`, L23–L29 (문서 기준)
-- `ev-commands`: `SKILL.md`, L31–L39 (문서 기준)
-- `ev-pairing`: `SKILL.md`, L41–L48 (문서 기준)
-- `ev-limits`: `SKILL.md`, L50–L54 (문서 기준)
-- `ev-route-code`: `bin/hue`, L12–L15 (실행 확인)
-- `ev-quote`: `bin/hue`, L16–L16 (실행 확인)
+- `ev-procedure`: `SKILL.md`, L36–L42 (문서 기준)
+- `ev-commands`: `SKILL.md`, L44–L52 (문서 기준)
+- `ev-pairing`: `SKILL.md`, L54–L61 (문서 기준)
+- `ev-limits`: `SKILL.md`, L63–L67 (문서 기준)
+- `ev-route-code`: `bin/hue`, L12–L17 (실행 확인)
+- `ev-quote`: `bin/hue`, L18–L18 (실행 확인)
 - `ev-relay-cfg`: `bin/hue`, L7–L10 (코드 확인)
-- `ev-dispatch`: `bin/hue`, L35–L38 (코드 확인)
-- `ev-selftest`: `bin/hue`, L27–L32 (실행 확인)
-- `ev-gate`: `gates/verify_hue.sh`, L1–L16 (실행 확인)
+- `ev-dispatch`: `bin/hue`, L41–L45 (실행 확인)
+- `ev-selftest`: `bin/hue`, L31–L38 (실행 확인)
+- `ev-gate`: `gates/verify_hue.sh`, L1–L17 (실행 확인)
 - `ev-license`: `LICENSE`, L1–L3 (문서 기준)
+- `ev-methods`: `SKILL.md`, L23–L34 (문서 기준)
+- `ev-mcp`: `bin/hue`, L23–L24 (실행 확인)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
 - `agent-procedure` → `ev-procedure`, `ev-commands`
 - `probe` → `ev-route-code`
 - `choose` → `ev-route-code`, `ev-relay-cfg`, `ev-dispatch`
-- `run` → `ev-dispatch`, `ev-quote`
+- `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-script` → `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
 - `lim-privacy` → `ev-limits`, `ev-gate`
+- `lim-cloud` → `ev-methods`, `ev-limits`
 - `ver-gate` → `ev-gate`, `ev-selftest`
 - `ver-relay` → `ev-route-code`, `ev-quote`
-- `ver-not` → `ev-commands`, `ev-dispatch`
+- `ver-light` → `ev-dispatch`, `ev-commands`
+- `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 
 </details>

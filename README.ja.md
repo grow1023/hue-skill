@@ -6,7 +6,7 @@ Philips Hue の照明を言葉で操作する Claude Code スキルです。Hue 
 
 ![hue-skill: 説明用の図であり、実際のアプリ画面ではありません](assets/ja/hero.png)
 
-0.1.0 · MIT
+0.2.0 · MIT
 
 ## 使う理由
 
@@ -32,7 +32,7 @@ bash ~/.claude/skills/hue/gates/verify_hue.sh
 
 ## 仕組み
 
-`hue` は呼び出されるたびに 1 つの判断を行い、受け取った引数をそのまま `openhue` に渡します。中継の経路は、今のネットワークで Bridge が応答せず、中継ホストが設定されている場合にだけ実行されます。
+`hue` は呼び出しごとに経路を一度だけ決め、受け取った引数をそのまま `openhue` に渡します。中継経路は、今のネットワークで Bridge が応答せず、中継ホストが設定されているときだけ使います。`HUE_ROUTE=local` または `HUE_ROUTE=relay` を指定すると確認を省きます。
 
 ![仕組み: 説明用の図であり、実際のアプリ画面ではありません](assets/ja/architecture.png)
 
@@ -46,7 +46,7 @@ Bridge が応答すれば経路は `local` です。応答せず、中継ホス�
 
 ### openhue を実行
 
-直接の経路では、このコンピューターで `openhue` が実行されます。中継の経路では、`hue` が引数を 1 つずつクォートしてから中継ホストで `openhue` を実行します。SSH 接続は次のコマンドのために 2 分間保持されます。
+直接経路では、このコンピューターで `openhue` を実行します。中継経路では、引数を一つずつクォートして中継ホストの `openhue` を実行します。`hue mcp` も同じ経路で `openhue` の MCP サーバーを起動します。
 
 ## 活用例
 
@@ -58,9 +58,9 @@ Claude Code に「リビングを 40 パーセントにして」と伝えます�
 
 別のネットワークにいるときは、同じ依頼が中継ホストを経由します。外出時に設定を変える必要はありません。
 
-### スクリプトやフックで使う
+### どのクライアントからでも使う
 
-`hue` は通常のコマンドなので、シェルスクリプトや Claude Code のフックから呼び出せます。たとえば長い作業が終わったときに照明を変えられます。
+Claude Code、シェルスクリプト、フックは `hue` をコマンドとして呼びます。たとえば長い処理が終わったときに照明を変えられます。Claude Desktop と Cursor はシェルコマンドを実行できないため、`hue mcp-config` の出力を MCP 設定に追加します。するとこれらのクライアントが `hue mcp` を起動します。
 
 ![家でも外でも同じコマンド: 説明用の図であり、実際のアプリ画面ではありません](assets/ja/gallery-1.png)
 
@@ -78,15 +78,19 @@ Claude Code に「リビングを 40 パーセントにして」と伝えます�
 
 - Bridge のキーがあれば照明を操作できます。キーは各コンピューターの `~/.openhue/config.yaml` に残ります。このフォルダーにコピーしないでください。キーのような文字列がこのフォルダーにあるとゲートが失敗します。このスキルはクラウドサービスに何も送信しません。照明は実際の部屋を変えるため、SKILL.md はすべての照明を変更する前に対象を述べるようエージェントに指示します。
 
+- Hue のクラウド Remote API は含みません。自宅に常時起動のコンピューターがなければ、外出先から Bridge に接続できません。
+
 ## 検証状況
 
 - **実行確認済み**: ゲート `gates/verify_hue.sh` を実行し、終了コード 0 で終わりました。スクリプトの構文、セルフテスト、経路の出力、SKILL.md のフロントマター、フォルダーにキーのような文字列がないことを確認します。
 - **実行確認済み**: Bridge のないネットワークで `hue` は中継の経路を選び、中継ホスト経由で `openhue version` が応答しました。空白、セミコロン、シェルコマンドを含む引数は、リモートの `openhue` に 1 つの引数として渡り、実行されませんでした。
-- **文書に記載**: まだテストしていないもの: 実際の照明の変更と、Bridge のネットワークでの直接経路です。コマンド例は openhue-cli のソースに従っており、Bridge に対しては実行していません。
+- **実行確認済み**: 中継経路で `hue set room` を実行し、1 部屋の明るさを 29% から 60% に変えてから戻しました。`hue get light` は両方の値を表示し、別の部屋の照明は変わりませんでした。
+- **実行確認済み**: `hue mcp` は中継経路で MCP の `initialize` と `tools/list` に応答しました。セルフテストは、経路確認が標準入力から MCP リクエストを読まないことを検査します。
+- **文書に記載**: まだテストしていないもの: Bridge のネットワーク上での直接経路、Claude Desktop や Cursor への MCP 登録、色とシーンのコマンドです。
 
 ## 次のステップ
 
-エージェントが従う手順は `SKILL.md` に、経路を選ぶ仕組みは `bin/hue`（約 40 行）にあります。照明のコマンド自体は openhue-cli（https://github.com/openhue/openhue-cli）のものです。 openhue-cli も照明操作用のエージェントスキルを提供しています。自宅のネットワーク内だけで使うなら、そのスキルで十分です。このリポジトリが加えるのは、直接の経路と中継の経路のどちらかを選ぶ部分です。
+エージェントが従う手順は `SKILL.md` に、経路を選ぶ仕組みは `bin/hue`（約 45 行）にあります。照明のコマンド自体は openhue-cli（https://github.com/openhue/openhue-cli）のものです。 openhue-cli も照明操作用のエージェントスキルを提供しています。自宅のネットワーク内だけで使うなら、そのスキルで十分です。このリポジトリが加えるのは、直接の経路と中継の経路のどちらかを選ぶ部分です。
 
 <details>
 <summary>根拠一覧</summary>
@@ -94,34 +98,39 @@ Claude Code に「リビングを 40 パーセントにして」と伝えます�
 [JSON](docs/showcase/sources.json)
 
 - `ev-routes`: `SKILL.md`, L13–L21 (文書に記載)
-- `ev-procedure`: `SKILL.md`, L23–L29 (文書に記載)
-- `ev-commands`: `SKILL.md`, L31–L39 (文書に記載)
-- `ev-pairing`: `SKILL.md`, L41–L48 (文書に記載)
-- `ev-limits`: `SKILL.md`, L50–L54 (文書に記載)
-- `ev-route-code`: `bin/hue`, L12–L15 (実行確認済み)
-- `ev-quote`: `bin/hue`, L16–L16 (実行確認済み)
+- `ev-procedure`: `SKILL.md`, L36–L42 (文書に記載)
+- `ev-commands`: `SKILL.md`, L44–L52 (文書に記載)
+- `ev-pairing`: `SKILL.md`, L54–L61 (文書に記載)
+- `ev-limits`: `SKILL.md`, L63–L67 (文書に記載)
+- `ev-route-code`: `bin/hue`, L12–L17 (実行確認済み)
+- `ev-quote`: `bin/hue`, L18–L18 (実行確認済み)
 - `ev-relay-cfg`: `bin/hue`, L7–L10 (コード確認済み)
-- `ev-dispatch`: `bin/hue`, L35–L38 (コード確認済み)
-- `ev-selftest`: `bin/hue`, L27–L32 (実行確認済み)
-- `ev-gate`: `gates/verify_hue.sh`, L1–L16 (実行確認済み)
+- `ev-dispatch`: `bin/hue`, L41–L45 (実行確認済み)
+- `ev-selftest`: `bin/hue`, L31–L38 (実行確認済み)
+- `ev-gate`: `gates/verify_hue.sh`, L1–L17 (実行確認済み)
 - `ev-license`: `LICENSE`, L1–L3 (文書に記載)
+- `ev-methods`: `SKILL.md`, L23–L34 (文書に記載)
+- `ev-mcp`: `bin/hue`, L23–L24 (実行確認済み)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
 - `agent-procedure` → `ev-procedure`, `ev-commands`
 - `probe` → `ev-route-code`
 - `choose` → `ev-route-code`, `ev-relay-cfg`, `ev-dispatch`
-- `run` → `ev-dispatch`, `ev-quote`
+- `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-script` → `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
 - `lim-privacy` → `ev-limits`, `ev-gate`
+- `lim-cloud` → `ev-methods`, `ev-limits`
 - `ver-gate` → `ev-gate`, `ev-selftest`
 - `ver-relay` → `ev-route-code`, `ev-quote`
-- `ver-not` → `ev-commands`, `ev-dispatch`
+- `ver-light` → `ev-dispatch`, `ev-commands`
+- `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 
 </details>

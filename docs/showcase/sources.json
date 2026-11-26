@@ -14,8 +14,8 @@
       "id": "ev-procedure",
       "path": "SKILL.md",
       "lines": [
-        23,
-        29
+        36,
+        42
       ],
       "status": "documented"
     },
@@ -23,8 +23,8 @@
       "id": "ev-commands",
       "path": "SKILL.md",
       "lines": [
-        31,
-        39
+        44,
+        52
       ],
       "status": "documented"
     },
@@ -32,8 +32,8 @@
       "id": "ev-pairing",
       "path": "SKILL.md",
       "lines": [
-        41,
-        48
+        54,
+        61
       ],
       "status": "documented"
     },
@@ -41,8 +41,8 @@
       "id": "ev-limits",
       "path": "SKILL.md",
       "lines": [
-        50,
-        54
+        63,
+        67
       ],
       "status": "documented"
     },
@@ -51,7 +51,7 @@
       "path": "bin/hue",
       "lines": [
         12,
-        15
+        17
       ],
       "status": "execution-verified"
     },
@@ -59,8 +59,8 @@
       "id": "ev-quote",
       "path": "bin/hue",
       "lines": [
-        16,
-        16
+        18,
+        18
       ],
       "status": "execution-verified"
     },
@@ -77,17 +77,17 @@
       "id": "ev-dispatch",
       "path": "bin/hue",
       "lines": [
-        35,
-        38
+        41,
+        45
       ],
-      "status": "code-verified"
+      "status": "execution-verified"
     },
     {
       "id": "ev-selftest",
       "path": "bin/hue",
       "lines": [
-        27,
-        32
+        31,
+        38
       ],
       "status": "execution-verified"
     },
@@ -96,7 +96,7 @@
       "path": "gates/verify_hue.sh",
       "lines": [
         1,
-        16
+        17
       ],
       "status": "execution-verified"
     },
@@ -108,6 +108,24 @@
         3
       ],
       "status": "documented"
+    },
+    {
+      "id": "ev-methods",
+      "path": "SKILL.md",
+      "lines": [
+        23,
+        34
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-mcp",
+      "path": "bin/hue",
+      "lines": [
+        23,
+        24
+      ],
+      "status": "execution-verified"
     }
   ],
   "claims": {
@@ -133,7 +151,8 @@
     ],
     "run": [
       "ev-dispatch",
-      "ev-quote"
+      "ev-quote",
+      "ev-mcp"
     ],
     "uc-plain": [
       "ev-procedure",
@@ -143,7 +162,9 @@
       "ev-routes",
       "ev-dispatch"
     ],
-    "uc-script": [
+    "uc-clients": [
+      "ev-methods",
+      "ev-mcp",
       "ev-dispatch"
     ],
     "lim-bridge": [
@@ -160,6 +181,10 @@
       "ev-limits",
       "ev-gate"
     ],
+    "lim-cloud": [
+      "ev-methods",
+      "ev-limits"
+    ],
     "ver-gate": [
       "ev-gate",
       "ev-selftest"
@@ -168,9 +193,17 @@
       "ev-route-code",
       "ev-quote"
     ],
+    "ver-light": [
+      "ev-dispatch",
+      "ev-commands"
+    ],
+    "ver-mcp": [
+      "ev-mcp",
+      "ev-selftest"
+    ],
     "ver-not": [
       "ev-commands",
-      "ev-dispatch"
+      "ev-methods"
     ],
     "quickstart": [
       "ev-gate",

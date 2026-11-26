@@ -6,7 +6,7 @@ A Claude Code skill that controls Philips Hue lights in plain language. It finds
 
 ![hue-skill: Explanatory diagram, not an application screenshot](assets/hero.png)
 
-0.1.0 · MIT
+0.2.0 · MIT
 
 ## Why use it
 
@@ -32,7 +32,7 @@ The gate prints `PASS verify_hue` with the route it found. `hue status` prints t
 
 ## How it works
 
-Each `hue` call makes one decision and then passes your arguments to `openhue` without change. The relay branch runs only when the bridge does not answer on the current network and a relay host is set.
+Each `hue` call makes one decision and then passes your arguments to `openhue` without change. The relay branch runs only when the bridge does not answer on the current network and a relay host is set. Set `HUE_ROUTE=local` or `HUE_ROUTE=relay` to skip the check.
 
 ![How it works: Explanatory diagram, not an application screenshot](assets/architecture.png)
 
@@ -46,7 +46,7 @@ If the bridge answers, the route is `local`. If not, and the relay host answers 
 
 ### Run openhue
 
-On the local route `openhue` runs here. On the relay route `hue` quotes every argument and runs `openhue` on the relay host. The SSH connection stays open for 2 minutes for the next command.
+On the local route `openhue` runs here. On the relay route `hue` quotes every argument and runs `openhue` on the relay host. `hue mcp` follows the same route and starts the MCP server of `openhue`.
 
 ## Use cases
 
@@ -58,9 +58,9 @@ Say "set the living room to 40 percent" in Claude Code. The skill reads the room
 
 On another network, the same request goes through your relay host. You do not change a setting when you leave home.
 
-### Use it in a script or a hook
+### Use it from any client
 
-`hue` is a plain command, so a shell script or a Claude Code hook can call it, for example to change a light when a long job ends.
+Claude Code, a shell script or a hook calls `hue` as a command, for example to change a light when a long job ends. Claude Desktop and Cursor cannot run a shell command, so add the output of `hue mcp-config` to their MCP settings. They then start `hue mcp`.
 
 ![One command at home and away: Explanatory diagram, not an application screenshot](assets/gallery-1.png)
 
@@ -78,15 +78,19 @@ On another network, the same request goes through your relay host. You do not ch
 
 - The bridge key gives control of your lights. It stays in `~/.openhue/config.yaml` on each computer. Do not copy it into this folder; the gate fails if it finds a key-like string here. The skill sends nothing to a cloud service. Lights change a real room, so SKILL.md tells the agent to state the target before a change to all lights.
 
+- The Hue cloud Remote API is not included. Without a computer that stays on at home, the skill cannot reach the bridge from outside.
+
 ## Verification
 
 - **Execution verified**: The gate `gates/verify_hue.sh` ran and exited 0. It checks the script syntax, the self-test, the route output, the SKILL.md frontmatter and that no key-like string is in the folder.
 - **Execution verified**: On a network without the bridge, `hue` selected the relay route and `openhue version` answered through the relay host. An argument with a space, a semicolon and a shell command reached the remote `openhue` as one argument and did not run.
-- **Documented**: Not tested yet: a change to a real light, and the local route on the bridge network. The command examples follow the openhue-cli source, and were not run against a bridge.
+- **Execution verified**: Through the relay route, `hue set room` changed the brightness of one room from 29 to 60 percent and back. `hue get light` showed both values, and the lights in the other room did not change.
+- **Execution verified**: `hue mcp` answered an MCP `initialize` and a `tools/list` request on the relay route. The self-test checks that the route probe does not read the MCP requests from stdin.
+- **Documented**: Not tested yet: the local route on the bridge network, an MCP entry in Claude Desktop or Cursor, and color or scene commands.
 
 ## Next steps
 
-Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route logic (about 40 lines). The light commands themselves belong to openhue-cli (https://github.com/openhue/openhue-cli). openhue-cli also ships its own agent skill for light control. If you only use the lights on your home network, that skill is enough. This repository adds the choice between the local route and the relay route.
+Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route logic (about 45 lines). The light commands themselves belong to openhue-cli (https://github.com/openhue/openhue-cli). openhue-cli also ships its own agent skill for light control. If you only use the lights on your home network, that skill is enough. This repository adds the choice between the local route and the relay route.
 
 <details>
 <summary>Source map</summary>
@@ -94,34 +98,39 @@ Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route
 [JSON](docs/showcase/sources.json)
 
 - `ev-routes`: `SKILL.md`, L13–L21 (Documented)
-- `ev-procedure`: `SKILL.md`, L23–L29 (Documented)
-- `ev-commands`: `SKILL.md`, L31–L39 (Documented)
-- `ev-pairing`: `SKILL.md`, L41–L48 (Documented)
-- `ev-limits`: `SKILL.md`, L50–L54 (Documented)
-- `ev-route-code`: `bin/hue`, L12–L15 (Execution verified)
-- `ev-quote`: `bin/hue`, L16–L16 (Execution verified)
+- `ev-procedure`: `SKILL.md`, L36–L42 (Documented)
+- `ev-commands`: `SKILL.md`, L44–L52 (Documented)
+- `ev-pairing`: `SKILL.md`, L54–L61 (Documented)
+- `ev-limits`: `SKILL.md`, L63–L67 (Documented)
+- `ev-route-code`: `bin/hue`, L12–L17 (Execution verified)
+- `ev-quote`: `bin/hue`, L18–L18 (Execution verified)
 - `ev-relay-cfg`: `bin/hue`, L7–L10 (Source inspected)
-- `ev-dispatch`: `bin/hue`, L35–L38 (Source inspected)
-- `ev-selftest`: `bin/hue`, L27–L32 (Execution verified)
-- `ev-gate`: `gates/verify_hue.sh`, L1–L16 (Execution verified)
+- `ev-dispatch`: `bin/hue`, L41–L45 (Execution verified)
+- `ev-selftest`: `bin/hue`, L31–L38 (Execution verified)
+- `ev-gate`: `gates/verify_hue.sh`, L1–L17 (Execution verified)
 - `ev-license`: `LICENSE`, L1–L3 (Documented)
+- `ev-methods`: `SKILL.md`, L23–L34 (Documented)
+- `ev-mcp`: `bin/hue`, L23–L24 (Execution verified)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
 - `agent-procedure` → `ev-procedure`, `ev-commands`
 - `probe` → `ev-route-code`
 - `choose` → `ev-route-code`, `ev-relay-cfg`, `ev-dispatch`
-- `run` → `ev-dispatch`, `ev-quote`
+- `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-script` → `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
 - `lim-privacy` → `ev-limits`, `ev-gate`
+- `lim-cloud` → `ev-methods`, `ev-limits`
 - `ver-gate` → `ev-gate`, `ev-selftest`
 - `ver-relay` → `ev-route-code`, `ev-quote`
-- `ver-not` → `ev-commands`, `ev-dispatch`
+- `ver-light` → `ev-dispatch`, `ev-commands`
+- `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 
 </details>

@@ -11,8 +11,9 @@ REMOTE='PATH=/opt/homebrew/bin:/usr/local/bin:$PATH openhue'
 
 bridge_ip() { [ -f "$CFG" ] && grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}' "$CFG" | head -1; }
 local_ok() { local ip; ip=$(bridge_ip); [ -n "$ip" ] && curl -sk -m 1 "https://$ip/api/0/config" | grep -qi bridgeid; }
-relay_ok() { [ -n "$RELAY" ] && "${SSH[@]}" -n "$RELAY" "$REMOTE version" >/dev/null 2>&1; }  # -n: keep stdin for "hue mcp"
-route() { [ -n "${HUE_ROUTE:-}" ] && { echo "$HUE_ROUTE"; return; }
+# </dev/null: the probe must not read stdin, or "hue mcp" loses the first client requests.
+relay_ok() { [ -n "$RELAY" ] && "${SSH[@]}" "$RELAY" "$REMOTE version" </dev/null >/dev/null 2>&1; }
+route() { case "${HUE_ROUTE:-}" in local|relay) echo "$HUE_ROUTE"; return ;; "") ;; *) echo "hue: HUE_ROUTE must be local or relay" >&2; echo none; return ;; esac
   if local_ok; then echo local; elif relay_ok; then echo relay; else echo none; fi; }
 quote() { local out="" a; for a in "$@"; do out+=$(printf '%q ' "$a"); done; printf '%s' "$out"; }
 
@@ -25,13 +26,15 @@ case "${1:-}" in
     r=$(route); echo "route: $r"
     echo "local config: $([ -f "$CFG" ] && echo present || echo absent)"
     echo "relay ${RELAY:-(not set)}: $(relay_ok && echo reachable || echo unreachable)"
-    [ "$r" = relay ] && echo "relay paired: $("${SSH[@]}" -n "$RELAY" 'test -f ~/.openhue/config.yaml' && echo yes || echo no)"
+    [ "$r" = relay ] && echo "relay paired: $("${SSH[@]}" "$RELAY" 'test -f ~/.openhue/config.yaml' </dev/null && echo yes || echo no)"
     [ "$r" != none ]; exit ;;
   selftest)
     t=$(mktemp); printf 'bridge: 10.1.2.3\nkey: x\n' > "$t"
     [ "$(HUE_CFG=$t CFG=$t bridge_ip)" = "10.1.2.3" ] || { echo "FAIL bridge_ip"; rm -f "$t"; exit 1; }
     rm -f "$t"
     [ "$(eval "set -- $(quote 'Living Room' 'a;b' '$x')"; echo "$#|$1|$2|$3")" = '3|Living Room|a;b|$x' ] || { echo "FAIL quote"; exit 1; }
+    [ "$(echo keep | { SSH=(sh -c 'cat >/dev/null' s); RELAY=r; relay_ok; cat; })" = keep ] || { echo "FAIL relay_ok reads stdin"; exit 1; }
+    [ "$(HUE_ROUTE=bogus route 2>/dev/null)" = none ] || { echo "FAIL HUE_ROUTE check"; exit 1; }
     echo "selftest ok"; exit 0 ;;
 esac
 
