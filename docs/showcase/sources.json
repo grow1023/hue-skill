@@ -126,6 +126,24 @@
         24
       ],
       "status": "execution-verified"
+    },
+    {
+      "id": "ev-signal",
+      "path": "bin/hue-signal",
+      "lines": [
+        1,
+        45
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-signal-doc",
+      "path": "SKILL.md",
+      "lines": [
+        69,
+        81
+      ],
+      "status": "documented"
     }
   ],
   "claims": {
@@ -165,7 +183,8 @@
     "uc-clients": [
       "ev-methods",
       "ev-mcp",
-      "ev-dispatch"
+      "ev-dispatch",
+      "ev-signal-doc"
     ],
     "lim-bridge": [
       "ev-pairing"
@@ -200,6 +219,10 @@
     "ver-mcp": [
       "ev-mcp",
       "ev-selftest"
+    ],
+    "ver-signal": [
+      "ev-signal",
+      "ev-signal-doc"
     ],
     "ver-not": [
       "ev-commands",

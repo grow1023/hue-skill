@@ -6,7 +6,7 @@ A Claude Code skill that controls Philips Hue lights in plain language. It finds
 
 ![hue-skill: Explanatory diagram, not an application screenshot](assets/hero.png)
 
-0.2.0 · MIT
+0.3.0 · MIT
 
 ## Why use it
 
@@ -60,7 +60,7 @@ On another network, the same request goes through your relay host. You do not ch
 
 ### Use it from any client
 
-Claude Code, a shell script or a hook calls `hue` as a command, for example to change a light when a long job ends. Claude Desktop and Cursor cannot run a shell command, so add the output of `hue mcp-config` to their MCP settings. They then start `hue mcp`.
+Claude Code, a shell script or a hook calls `hue` as a command. `bin/hue-signal` turns named lights orange when Claude Code waits for approval and green when it is done, then restores them. Claude Desktop and Cursor cannot run a shell command, so add the output of `hue mcp-config` to their MCP settings.
 
 ![One command at home and away: Explanatory diagram, not an application screenshot](assets/gallery-1.png)
 
@@ -86,7 +86,8 @@ Claude Code, a shell script or a hook calls `hue` as a command, for example to c
 - **Execution verified**: On a network without the bridge, `hue` selected the relay route and `openhue version` answered through the relay host. An argument with a space, a semicolon and a shell command reached the remote `openhue` as one argument and did not run.
 - **Execution verified**: Through the relay route, `hue set room` changed the brightness of one room from 29 to 60 percent and back. `hue get light` showed both values, and the lights in the other room did not change.
 - **Execution verified**: `hue mcp` answered an MCP `initialize` and a `tools/list` request on the relay route. The self-test checks that the route probe does not read the MCP requests from stdin.
-- **Documented**: Not tested yet: the local route on the bridge network, an MCP entry in Claude Desktop or Cursor, and color or scene commands.
+- **Execution verified**: `hue-signal done` set two lights to green at 80 percent and, after about 6 seconds, restored their saved color and brightness. A new Claude Code process ran the Stop hook, and in quiet hours the script only wrote a log line.
+- **Documented**: Not tested yet: the local route on the bridge network, an MCP entry in Claude Desktop or Cursor, scene commands, and the orange wait signal from a real approval prompt.
 
 ## Next steps
 
@@ -111,6 +112,8 @@ Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route
 - `ev-license`: `LICENSE`, L1–L3 (Documented)
 - `ev-methods`: `SKILL.md`, L23–L34 (Documented)
 - `ev-mcp`: `bin/hue`, L23–L24 (Execution verified)
+- `ev-signal`: `bin/hue-signal`, L1–L45 (Execution verified)
+- `ev-signal-doc`: `SKILL.md`, L69–L81 (Documented)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
@@ -120,7 +123,7 @@ Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route
 - `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`, `ev-signal-doc`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
@@ -130,6 +133,7 @@ Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route
 - `ver-relay` → `ev-route-code`, `ev-quote`
 - `ver-light` → `ev-dispatch`, `ev-commands`
 - `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-signal` → `ev-signal`, `ev-signal-doc`
 - `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 

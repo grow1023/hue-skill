@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions: [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-11-27
 
 ### Added
 - `bin/hue-signal`: shows a Claude Code state (wait or done) on named lights for 3 seconds, then restores them. Quiet hours (default 23 to 8) skip the signal.
@@ -24,5 +24,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions: [Semantic Ver
 - `SKILL.md`: the procedure that Claude Code follows.
 - `gates/verify_hue.sh`: syntax, self-test, route output, frontmatter and key-string checks.
 
+[0.3.0]: https://github.com/grow1023/hue-skill/commits/main
 [0.2.0]: https://github.com/grow1023/hue-skill/commits/main
 [0.1.0]: https://github.com/grow1023/hue-skill/commits/main

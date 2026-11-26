@@ -6,7 +6,7 @@
 
 ![hue-skill: 说明示意图，并非实际应用截图](assets/zh/hero.png)
 
-0.2.0 · MIT
+0.3.0 · MIT
 
 ## 为什么使用
 
@@ -60,7 +60,7 @@ Bridge 有响应时，路径为 `local`。Bridge 无响应而中继主机通过 
 
 ### 在任何客户端中使用
 
-Claude Code、shell 脚本或钩子把 `hue` 当作命令调用，例如在长任务结束时改变灯光。Claude Desktop 和 Cursor 不能运行 shell 命令，因此把 `hue mcp-config` 的输出加入它们的 MCP 设置。之后这些客户端会启动 `hue mcp`。
+Claude Code、shell 脚本或钩子把 `hue` 当作命令调用。`bin/hue-signal` 会在 Claude Code 等待批准时把指定的灯短暂变成橙色，完成时变成绿色，然后恢复原状。Claude Desktop 和 Cursor 不能运行 shell 命令，因此把 `hue mcp-config` 的输出加入它们的 MCP 设置。
 
 ![在家和外出用同一条命令: 说明示意图，并非实际应用截图](assets/zh/gallery-1.png)
 
@@ -86,7 +86,8 @@ Claude Code、shell 脚本或钩子把 `hue` 当作命令调用，例如在长�
 - **已验证运行**: 在没有 Bridge 的网络中，`hue` 选择了中继路径，`openhue version` 经由中继主机返回了结果。包含空格、分号和 shell 命令的参数作为单个参数传给了远程 `openhue`，没有被执行。
 - **已验证运行**: 通过中继路径运行 `hue set room`，把一个房间的亮度从 29% 调到 60% 再调回。`hue get light` 显示了这两个值，另一个房间的灯没有变化。
 - **已验证运行**: `hue mcp` 在中继路径上响应了 MCP 的 `initialize` 和 `tools/list` 请求。自检会确认路径探测不会从标准输入读走 MCP 请求。
-- **文档说明**: 尚未测试：在 Bridge 网络中的直接路径、在 Claude Desktop 或 Cursor 中注册 MCP，以及颜色和场景命令。
+- **已验证运行**: `hue-signal done` 把两盏灯设为绿色、亮度 80%，约 6 秒后恢复了保存的颜色和亮度。新的 Claude Code 进程运行了 Stop 钩子，在安静时段脚本只写入一行日志。
+- **文档说明**: 尚未测试：在 Bridge 网络中的直接路径、在 Claude Desktop 或 Cursor 中注册 MCP、场景命令，以及真实批准提示触发的橙色等待信号。
 
 ## 下一步
 
@@ -111,6 +112,8 @@ Claude Code、shell 脚本或钩子把 `hue` 当作命令调用，例如在长�
 - `ev-license`: `LICENSE`, L1–L3 (文档说明)
 - `ev-methods`: `SKILL.md`, L23–L34 (文档说明)
 - `ev-mcp`: `bin/hue`, L23–L24 (已验证运行)
+- `ev-signal`: `bin/hue-signal`, L1–L45 (已验证运行)
+- `ev-signal-doc`: `SKILL.md`, L69–L81 (文档说明)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
@@ -120,7 +123,7 @@ Claude Code、shell 脚本或钩子把 `hue` 当作命令调用，例如在长�
 - `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`, `ev-signal-doc`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
@@ -130,6 +133,7 @@ Claude Code、shell 脚本或钩子把 `hue` 当作命令调用，例如在长�
 - `ver-relay` → `ev-route-code`, `ev-quote`
 - `ver-light` → `ev-dispatch`, `ev-commands`
 - `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-signal` → `ev-signal`, `ev-signal-doc`
 - `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 

@@ -6,7 +6,7 @@ Philips Hue の照明を言葉で操作する Claude Code スキルです。Hue 
 
 ![hue-skill: 説明用の図であり、実際のアプリ画面ではありません](assets/ja/hero.png)
 
-0.2.0 · MIT
+0.3.0 · MIT
 
 ## 使う理由
 
@@ -60,7 +60,7 @@ Claude Code に「リビングを 40 パーセントにして」と伝えます�
 
 ### どのクライアントからでも使う
 
-Claude Code、シェルスクリプト、フックは `hue` をコマンドとして呼びます。たとえば長い処理が終わったときに照明を変えられます。Claude Desktop と Cursor はシェルコマンドを実行できないため、`hue mcp-config` の出力を MCP 設定に追加します。するとこれらのクライアントが `hue mcp` を起動します。
+Claude Code、シェルスクリプト、フックは `hue` をコマンドとして呼びます。`bin/hue-signal` は、Claude Code が承認を待つと指定した照明を短時間オレンジに、終わると緑にしてから元に戻します。Claude Desktop と Cursor はシェルコマンドを実行できないため、`hue mcp-config` の出力を MCP 設定に追加します。
 
 ![家でも外でも同じコマンド: 説明用の図であり、実際のアプリ画面ではありません](assets/ja/gallery-1.png)
 
@@ -86,7 +86,8 @@ Claude Code、シェルスクリプト、フックは `hue` をコマンドと�
 - **実行確認済み**: Bridge のないネットワークで `hue` は中継の経路を選び、中継ホスト経由で `openhue version` が応答しました。空白、セミコロン、シェルコマンドを含む引数は、リモートの `openhue` に 1 つの引数として渡り、実行されませんでした。
 - **実行確認済み**: 中継経路で `hue set room` を実行し、1 部屋の明るさを 29% から 60% に変えてから戻しました。`hue get light` は両方の値を表示し、別の部屋の照明は変わりませんでした。
 - **実行確認済み**: `hue mcp` は中継経路で MCP の `initialize` と `tools/list` に応答しました。セルフテストは、経路確認が標準入力から MCP リクエストを読まないことを検査します。
-- **文書に記載**: まだテストしていないもの: Bridge のネットワーク上での直接経路、Claude Desktop や Cursor への MCP 登録、色とシーンのコマンドです。
+- **実行確認済み**: `hue-signal done` は 2 つの照明を緑 80% にし、約 6 秒後に保存した色と明るさに戻しました。新しい Claude Code プロセスで Stop フックが実行され、静かな時間帯にはスクリプトはログを 1 行書くだけでした。
+- **文書に記載**: まだテストしていないもの: Bridge のネットワーク上での直接経路、Claude Desktop や Cursor への MCP 登録、シーンのコマンド、実際の承認画面で出るオレンジの待機信号です。
 
 ## 次のステップ
 
@@ -111,6 +112,8 @@ Claude Code、シェルスクリプト、フックは `hue` をコマンドと�
 - `ev-license`: `LICENSE`, L1–L3 (文書に記載)
 - `ev-methods`: `SKILL.md`, L23–L34 (文書に記載)
 - `ev-mcp`: `bin/hue`, L23–L24 (実行確認済み)
+- `ev-signal`: `bin/hue-signal`, L1–L45 (実行確認済み)
+- `ev-signal-doc`: `SKILL.md`, L69–L81 (文書に記載)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
@@ -120,7 +123,7 @@ Claude Code、シェルスクリプト、フックは `hue` をコマンドと�
 - `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`, `ev-signal-doc`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
@@ -130,6 +133,7 @@ Claude Code、シェルスクリプト、フックは `hue` をコマンドと�
 - `ver-relay` → `ev-route-code`, `ev-quote`
 - `ver-light` → `ev-dispatch`, `ev-commands`
 - `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-signal` → `ev-signal`, `ev-signal-doc`
 - `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 

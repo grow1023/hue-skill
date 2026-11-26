@@ -14,7 +14,7 @@
   ],
   "project": {
     "name": "hue-skill",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "license": "MIT",
     "summary": {
       "en": "A Claude Code skill that controls Philips Hue lights in plain language. It finds a route to your Hue Bridge by itself: directly on your home network, or through a computer at home when you are away.",
@@ -149,6 +149,24 @@
         24
       ],
       "status": "execution-verified"
+    },
+    {
+      "id": "ev-signal",
+      "path": "bin/hue-signal",
+      "lines": [
+        1,
+        45
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-signal-doc",
+      "path": "SKILL.md",
+      "lines": [
+        69,
+        81
+      ],
+      "status": "documented"
     }
   ],
   "benefits": [
@@ -349,7 +367,8 @@
       "evidence": [
         "ev-methods",
         "ev-mcp",
-        "ev-dispatch"
+        "ev-dispatch",
+        "ev-signal-doc"
       ],
       "title": {
         "en": "Use it from any client",
@@ -358,10 +377,10 @@
         "zh": "在任何客户端中使用"
       },
       "body": {
-        "en": "Claude Code, a shell script or a hook calls `hue` as a command, for example to change a light when a long job ends. Claude Desktop and Cursor cannot run a shell command, so add the output of `hue mcp-config` to their MCP settings. They then start `hue mcp`.",
-        "ko": "Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를 들어 긴 작업이 끝나면 조명을 바꿀 수 있습니다. Claude Desktop과 Cursor는 셸 명령을 실행하지 못하므로 `hue mcp-config`의 출력을 MCP 설정에 넣습니다. 그러면 이 클라이언트들이 `hue mcp`를 시작합니다.",
-        "ja": "Claude Code、シェルスクリプト、フックは `hue` をコマンドとして呼びます。たとえば長い処理が終わったときに照明を変えられます。Claude Desktop と Cursor はシェルコマンドを実行できないため、`hue mcp-config` の出力を MCP 設定に追加します。するとこれらのクライアントが `hue mcp` を起動します。",
-        "zh": "Claude Code、shell 脚本或钩子把 `hue` 当作命令调用，例如在长任务结束时改变灯光。Claude Desktop 和 Cursor 不能运行 shell 命令，因此把 `hue mcp-config` 的输出加入它们的 MCP 设置。之后这些客户端会启动 `hue mcp`。"
+        "en": "Claude Code, a shell script or a hook calls `hue` as a command. `bin/hue-signal` turns named lights orange when Claude Code waits for approval and green when it is done, then restores them. Claude Desktop and Cursor cannot run a shell command, so add the output of `hue mcp-config` to their MCP settings.",
+        "ko": "Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. `bin/hue-signal`은 Claude Code가 승인을 기다리면 지정한 조명을 주황색으로, 작업을 마치면 초록색으로 잠깐 바꾼 뒤 원래대로 되돌립니다. Claude Desktop과 Cursor는 셸 명령을 실행하지 못하므로 `hue mcp-config`의 출력을 MCP 설정에 넣습니다.",
+        "ja": "Claude Code、シェルスクリプト、フックは `hue` をコマンドとして呼びます。`bin/hue-signal` は、Claude Code が承認を待つと指定した照明を短時間オレンジに、終わると緑にしてから元に戻します。Claude Desktop と Cursor はシェルコマンドを実行できないため、`hue mcp-config` の出力を MCP 設定に追加します。",
+        "zh": "Claude Code、shell 脚本或钩子把 `hue` 当作命令调用。`bin/hue-signal` 会在 Claude Code 等待批准时把指定的灯短暂变成橙色，完成时变成绿色，然后恢复原状。Claude Desktop 和 Cursor 不能运行 shell 命令，因此把 `hue mcp-config` 的输出加入它们的 MCP 设置。"
       }
     }
   ],
@@ -488,6 +507,20 @@
       }
     },
     {
+      "id": "ver-signal",
+      "status": "execution-verified",
+      "evidence": [
+        "ev-signal",
+        "ev-signal-doc"
+      ],
+      "body": {
+        "en": "`hue-signal done` set two lights to green at 80 percent and, after about 6 seconds, restored their saved color and brightness. A new Claude Code process ran the Stop hook, and in quiet hours the script only wrote a log line.",
+        "ko": "`hue-signal done`이 조명 2개를 초록색 80%로 바꾸고, 약 6초 뒤에 저장해 둔 색과 밝기로 되돌렸습니다. 새 Claude Code 프로세스에서 Stop 훅이 실행되었고, 조용한 시간대에는 스크립트가 기록만 한 줄 남겼습니다.",
+        "ja": "`hue-signal done` は 2 つの照明を緑 80% にし、約 6 秒後に保存した色と明るさに戻しました。新しい Claude Code プロセスで Stop フックが実行され、静かな時間帯にはスクリプトはログを 1 行書くだけでした。",
+        "zh": "`hue-signal done` 把两盏灯设为绿色、亮度 80%，约 6 秒后恢复了保存的颜色和亮度。新的 Claude Code 进程运行了 Stop 钩子，在安静时段脚本只写入一行日志。"
+      }
+    },
+    {
       "id": "ver-not",
       "status": "documented",
       "evidence": [
@@ -495,10 +528,10 @@
         "ev-methods"
       ],
       "body": {
-        "en": "Not tested yet: the local route on the bridge network, an MCP entry in Claude Desktop or Cursor, and color or scene commands.",
-        "ko": "아직 시험하지 않은 것: 브리지 네트워크에서의 직접 경로, Claude Desktop이나 Cursor에 MCP를 등록한 사용, 색과 장면 명령입니다.",
-        "ja": "まだテストしていないもの: Bridge のネットワーク上での直接経路、Claude Desktop や Cursor への MCP 登録、色とシーンのコマンドです。",
-        "zh": "尚未测试：在 Bridge 网络中的直接路径、在 Claude Desktop 或 Cursor 中注册 MCP，以及颜色和场景命令。"
+        "en": "Not tested yet: the local route on the bridge network, an MCP entry in Claude Desktop or Cursor, scene commands, and the orange wait signal from a real approval prompt.",
+        "ko": "아직 시험하지 않은 것: 브리지 네트워크에서의 직접 경로, Claude Desktop이나 Cursor에 MCP를 등록한 사용, 장면 명령, 실제 승인 창에서 나오는 주황색 대기 신호입니다.",
+        "ja": "まだテストしていないもの: Bridge のネットワーク上での直接経路、Claude Desktop や Cursor への MCP 登録、シーンのコマンド、実際の承認画面で出るオレンジの待機信号です。",
+        "zh": "尚未测试：在 Bridge 网络中的直接路径、在 Claude Desktop 或 Cursor 中注册 MCP、场景命令，以及真实批准提示触发的橙色等待信号。"
       }
     }
   ],

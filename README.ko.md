@@ -6,7 +6,7 @@
 
 ![hue-skill: 설명용 도식이며 실제 앱 화면이 아닙니다](assets/ko/hero.png)
 
-0.2.0 · MIT
+0.3.0 · MIT
 
 ## 왜 쓰나요
 
@@ -60,7 +60,7 @@ Claude Code에 "거실을 40퍼센트로 해 줘"라고 말합니다. 스킬이 
 
 ### 어느 클라이언트에서나 사용
 
-Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를 들어 긴 작업이 끝나면 조명을 바꿀 수 있습니다. Claude Desktop과 Cursor는 셸 명령을 실행하지 못하므로 `hue mcp-config`의 출력을 MCP 설정에 넣습니다. 그러면 이 클라이언트들이 `hue mcp`를 시작합니다.
+Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. `bin/hue-signal`은 Claude Code가 승인을 기다리면 지정한 조명을 주황색으로, 작업을 마치면 초록색으로 잠깐 바꾼 뒤 원래대로 되돌립니다. Claude Desktop과 Cursor는 셸 명령을 실행하지 못하므로 `hue mcp-config`의 출력을 MCP 설정에 넣습니다.
 
 ![집 안과 밖에서 같은 명령: 설명용 도식이며 실제 앱 화면이 아닙니다](assets/ko/gallery-1.png)
 
@@ -86,7 +86,8 @@ Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를
 - **실행 확인**: 브리지가 없는 네트워크에서 `hue`가 중계 경로를 골랐고, 중계 컴퓨터를 거쳐 `openhue version`이 응답했습니다. 공백, 세미콜론, 셸 명령이 든 인자는 원격 `openhue`에 인자 하나로 전달되었고 실행되지 않았습니다.
 - **실행 확인**: 중계 경로로 `hue set room`을 실행해 방 하나의 밝기를 29%에서 60%로 바꿨다가 되돌렸습니다. `hue get light`가 두 값을 모두 보여 주었고, 다른 방의 조명은 바뀌지 않았습니다.
 - **실행 확인**: `hue mcp`는 중계 경로에서 MCP `initialize`와 `tools/list` 요청에 응답했습니다. 자체 시험은 경로 확인 단계가 표준 입력에서 MCP 요청을 읽지 않는지 검사합니다.
-- **문서 기준**: 아직 시험하지 않은 것: 브리지 네트워크에서의 직접 경로, Claude Desktop이나 Cursor에 MCP를 등록한 사용, 색과 장면 명령입니다.
+- **실행 확인**: `hue-signal done`이 조명 2개를 초록색 80%로 바꾸고, 약 6초 뒤에 저장해 둔 색과 밝기로 되돌렸습니다. 새 Claude Code 프로세스에서 Stop 훅이 실행되었고, 조용한 시간대에는 스크립트가 기록만 한 줄 남겼습니다.
+- **문서 기준**: 아직 시험하지 않은 것: 브리지 네트워크에서의 직접 경로, Claude Desktop이나 Cursor에 MCP를 등록한 사용, 장면 명령, 실제 승인 창에서 나오는 주황색 대기 신호입니다.
 
 ## 다음 단계
 
@@ -111,6 +112,8 @@ Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를
 - `ev-license`: `LICENSE`, L1–L3 (문서 기준)
 - `ev-methods`: `SKILL.md`, L23–L34 (문서 기준)
 - `ev-mcp`: `bin/hue`, L23–L24 (실행 확인)
+- `ev-signal`: `bin/hue-signal`, L1–L45 (실행 확인)
+- `ev-signal-doc`: `SKILL.md`, L69–L81 (문서 기준)
 
 - `one-command` → `ev-route-code`, `ev-dispatch`
 - `no-open-port` → `ev-limits`, `ev-relay-cfg`
@@ -120,7 +123,7 @@ Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를
 - `run` → `ev-dispatch`, `ev-quote`, `ev-mcp`
 - `uc-plain` → `ev-procedure`, `ev-commands`
 - `uc-away` → `ev-routes`, `ev-dispatch`
-- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`
+- `uc-clients` → `ev-methods`, `ev-mcp`, `ev-dispatch`, `ev-signal-doc`
 - `lim-bridge` → `ev-pairing`
 - `lim-relay` → `ev-routes`, `ev-relay-cfg`
 - `lim-one` → `ev-relay-cfg`
@@ -130,6 +133,7 @@ Claude Code, 셸 스크립트, 훅은 `hue`를 명령으로 부릅니다. 예를
 - `ver-relay` → `ev-route-code`, `ev-quote`
 - `ver-light` → `ev-dispatch`, `ev-commands`
 - `ver-mcp` → `ev-mcp`, `ev-selftest`
+- `ver-signal` → `ev-signal`, `ev-signal-doc`
 - `ver-not` → `ev-commands`, `ev-methods`
 - `quickstart` → `ev-gate`, `ev-pairing`, `ev-routes`
 
