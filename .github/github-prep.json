@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repoType": "plugin",
   "mode": "update",
-  "baselineCommit": "ebb8db3163b67fccc6e66372328cf8e9e6e2e04f",
-  "reviewedHead": "6651a1f2d58de8d3ebf4affed0a64bcc9400776e",
+  "baselineCommit": "6651a1f2d58de8d3ebf4affed0a64bcc9400776e",
+  "reviewedHead": "bffbc9de1da83bd6acad9c2d563bdb5393a060f1",
   "references": [
     {
       "repo": "openhue/openhue-cli",
@@ -83,7 +83,7 @@
     "gaps": []
   },
   "diffReview": {
-    "since": "ebb8db3163b67fccc6e66372328cf8e9e6e2e04f",
+    "since": "6651a1f2d58de8d3ebf4affed0a64bcc9400776e",
     "files": [
       "CHANGELOG.md",
       "README.ja.md",
@@ -116,13 +116,12 @@
       "assets/zh/gallery-3.png",
       "assets/zh/hero.png",
       "assets/zh/og.png",
-      "bin/hue",
+      "bin/hue-signal",
       "docs/showcase/content.json",
       "docs/showcase/sources.json",
-      "docs/showcase/visuals.json",
       "gates/verify_hue.sh"
     ],
-    "summary": "Reviewed all 36 files. bin/hue: adds the MCP method (hue mcp, hue mcp-config) and the HUE_ROUTE override, stops the relay probe from reading stdin, and rejects unknown HUE_ROUTE values; the self-test covers both fixes. gates/verify_hue.sh checks the mcp-config output. SKILL.md adds the Methods table. README files, images and docs/showcase were regenerated from content.json for 0.2.0. CHANGELOG and VERSION record 0.2.0."
+    "summary": "Reviewed all changed files. bin/hue-signal (new): saves each named light, sets one color for 3 seconds, restores the saved color, brightness and on/off state, skips quiet hours, and uses a lock so signals do not overlap. gates/verify_hue.sh checks its syntax, the usage error and the quiet-hours skip without a light call. SKILL.md adds the Status light section. README files, images and docs/showcase were regenerated for 0.3.0. CHANGELOG and VERSION record 0.3.0."
   },
   "readiness": {
     "verified": [
@@ -132,7 +131,9 @@
       "relay-route-openhue-version",
       "relay-argument-quoting",
       "relay-real-light-change",
-      "relay-mcp-initialize-tools-list"
+      "relay-mcp-initialize-tools-list",
+      "signal-done-live-restore",
+      "signal-stop-hook-new-process"
     ],
     "unverified": [
       "reproducibility.install",
@@ -141,7 +142,8 @@
       "linux",
       "translations-ja-zh-native-review",
       "mcp-client-claude-desktop-cursor",
-      "color-and-scene-commands"
+      "color-and-scene-commands",
+      "signal-wait-real-approval-prompt"
     ],
     "blocked": []
   }
