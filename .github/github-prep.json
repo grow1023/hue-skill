@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "repoType": "plugin",
-  "mode": "baseline",
-  "baselineCommit": null,
-  "reviewedHead": "ebb8db3163b67fccc6e66372328cf8e9e6e2e04f",
+  "mode": "update",
+  "baselineCommit": "ebb8db3163b67fccc6e66372328cf8e9e6e2e04f",
+  "reviewedHead": "6651a1f2d58de8d3ebf4affed0a64bcc9400776e",
   "references": [
     {
       "repo": "openhue/openhue-cli",
@@ -59,7 +59,7 @@
       "command": "git clone https://github.com/grow1023/hue-skill \"$HOME/.claude/skills/hue\"",
       "status": "unverified",
       "evidence": "",
-      "reason": "The remote repository did not exist when this record was written."
+      "reason": "Install from the remote was not run for this commit."
     },
     "test": {
       "command": "bash gates/verify_hue.sh",
@@ -82,22 +82,66 @@
   "privacy": {
     "gaps": []
   },
-  "diffReview": null,
+  "diffReview": {
+    "since": "ebb8db3163b67fccc6e66372328cf8e9e6e2e04f",
+    "files": [
+      "CHANGELOG.md",
+      "README.ja.md",
+      "README.ko.md",
+      "README.md",
+      "README.zh.md",
+      "SKILL.md",
+      "VERSION",
+      "assets/architecture.png",
+      "assets/gallery-1.png",
+      "assets/gallery-2.png",
+      "assets/gallery-3.png",
+      "assets/hero.png",
+      "assets/ja/architecture.png",
+      "assets/ja/gallery-1.png",
+      "assets/ja/gallery-2.png",
+      "assets/ja/gallery-3.png",
+      "assets/ja/hero.png",
+      "assets/ja/og.png",
+      "assets/ko/architecture.png",
+      "assets/ko/gallery-1.png",
+      "assets/ko/gallery-2.png",
+      "assets/ko/gallery-3.png",
+      "assets/ko/hero.png",
+      "assets/ko/og.png",
+      "assets/og.png",
+      "assets/zh/architecture.png",
+      "assets/zh/gallery-1.png",
+      "assets/zh/gallery-2.png",
+      "assets/zh/gallery-3.png",
+      "assets/zh/hero.png",
+      "assets/zh/og.png",
+      "bin/hue",
+      "docs/showcase/content.json",
+      "docs/showcase/sources.json",
+      "docs/showcase/visuals.json",
+      "gates/verify_hue.sh"
+    ],
+    "summary": "Reviewed all 36 files. bin/hue: adds the MCP method (hue mcp, hue mcp-config) and the HUE_ROUTE override, stops the relay probe from reading stdin, and rejects unknown HUE_ROUTE values; the self-test covers both fixes. gates/verify_hue.sh checks the mcp-config output. SKILL.md adds the Methods table. README files, images and docs/showcase were regenerated from content.json for 0.2.0. CHANGELOG and VERSION record 0.2.0."
+  },
   "readiness": {
     "verified": [
       "reproducibility.test",
       "license",
       "privacy",
       "relay-route-openhue-version",
-      "relay-argument-quoting"
+      "relay-argument-quoting",
+      "relay-real-light-change",
+      "relay-mcp-initialize-tools-list"
     ],
     "unverified": [
       "reproducibility.install",
       "ci",
-      "real-light-change-bridge-not-paired",
       "local-route-on-bridge-network",
       "linux",
-      "translations-ja-zh-native-review"
+      "translations-ja-zh-native-review",
+      "mcp-client-claude-desktop-cursor",
+      "color-and-scene-commands"
     ],
     "blocked": []
   }
