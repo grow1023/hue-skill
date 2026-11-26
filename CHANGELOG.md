@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `bin/hue-signal`: shows a Claude Code state (wait or done) on named lights for 3 seconds, then restores them. Quiet hours (default 23 to 8) skip the signal.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

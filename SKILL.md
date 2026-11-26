@@ -66,6 +66,20 @@ Each Mac keeps its key in `~/.openhue/config.yaml`. Do not print, copy, or commi
 - Lights change a real room. For "all lights" or a change at night, state the target before you run it.
 - The Hue cloud Remote API is not part of this skill.
 
+## Status light (optional)
+
+`bin/hue-signal <wait|done> <light>...` sets the lights to one color for 3 seconds. Then it restores the saved color, brightness, and on/off state.
+
+| State | Color | Claude Code hook |
+|---|---|---|
+| wait | orange | `Notification`, matcher `permission_prompt` |
+| done | green | `Stop` |
+
+- Hook command: `<skill>/bin/hue-signal done 'Light A' >/dev/null 2>&1 &`. The `&` keeps the hook fast.
+- `HUE_QUIET="23-8"` is the default. In these hours the script writes a log line and does not change a light. `HUE_QUIET=off` turns this off.
+- Name only lights in rooms where nobody sleeps.
+- Log: `~/.claude/logs/hue-signal.log`.
+
 ## Gate
 
 `bash ~/.claude/skills/hue/gates/verify_hue.sh` must exit 0 before you report a change to this skill as complete.

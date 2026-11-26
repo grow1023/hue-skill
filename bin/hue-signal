@@ -1,0 +1,45 @@
+#!/bin/bash
+# hue-signal: show a Claude Code state on Hue lights for a few seconds, then restore the lights.
+# Usage: hue-signal <wait|done> <light name>...
+# Env: HUE_QUIET="23-8" (hours with no signal, "off" = always signal), HUE_SIGNAL_SECONDS=3.
+# ponytail: a signal that starts while another runs is skipped (lock), not queued.
+set -u
+H="$(cd "$(dirname "$0")" && pwd)/hue"
+LOG="${HUE_SIGNAL_LOG:-$HOME/.claude/logs/hue-signal.log}"
+state="${1:-}"; [ $# -gt 0 ] && shift
+case "$state" in wait) rgb='#FF7A00' ;; done) rgb='#00E05A' ;; *) echo "usage: hue-signal <wait|done> <light name>..." >&2; exit 2 ;; esac
+[ $# -gt 0 ] || { echo "hue-signal: name at least one light" >&2; exit 2; }
+log() { mkdir -p "$(dirname "$LOG")"; echo "$(date '+%F %T') $state $*" >> "$LOG"; }
+
+quiet() { local q="${HUE_QUIET:-23-8}" h s e; [ "$q" = off ] && return 1
+  h=$((10#$(date +%H))); s=${q%-*}; e=${q#*-}
+  if [ "$s" -le "$e" ]; then [ "$h" -ge "$s" ] && [ "$h" -lt "$e" ]; else [ "$h" -ge "$s" ] || [ "$h" -lt "$e" ]; fi; }
+quiet && { log "skipped: quiet hours"; exit 0; }
+
+lock="${TMPDIR:-/tmp}/hue-signal.lock"
+mkdir "$lock" 2>/dev/null || { log "skipped: another signal runs"; exit 0; }
+trap 'rmdir "$lock"' EXIT
+
+# Save each light as openhue flags: "-b <brightness> (-t <mirek> | -x <x> -y <y>) [off]".
+SAVE='import json,sys
+d=json.load(sys.stdin)["HueData"]; f=["-b",str(d["dimming"]["brightness"])]
+ct=d.get("color_temperature") or {}
+if ct.get("mirek_valid"): f+=["-t",str(ct["mirek"])]
+elif "color" in d: f+=["-x",str(d["color"]["xy"]["x"]),"-y",str(d["color"]["xy"]["y"])]
+print(" ".join(f)+("" if d["on"]["on"] else " off"))'
+saved=()
+for l in "$@"; do
+  f=$("$H" get light "$l" --json | python3 -c "$SAVE") || { log "failed: cannot read '$l'"; exit 1; }
+  saved+=("$f")
+done
+
+"$H" set light "$@" --on --rgb "$rgb" --brightness 80 >/dev/null || { log "failed: set color"; exit 1; }
+sleep "${HUE_SIGNAL_SECONDS:-3}"
+i=0; rc=0
+for l in "$@"; do
+  f=${saved[$i]}; i=$((i+1))
+  "$H" set light "$l" --on ${f% off} >/dev/null || rc=1   # word split on purpose: numbers and flags only
+  [ "${f% off}" != "$f" ] && { "$H" set light "$l" --off >/dev/null || rc=1; }
+done
+log "restored rc=$rc lights=$*"
+exit $rc
