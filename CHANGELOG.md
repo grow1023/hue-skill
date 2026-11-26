@@ -9,4 +9,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions: [Semantic Ver
 - `SKILL.md`: the procedure that Claude Code follows.
 - `gates/verify_hue.sh`: syntax, self-test, route output, frontmatter and key-string checks.
 
-[0.1.0]: https://github.com/grow1023/hue-skill/releases/tag/v0.1.0
+[0.1.0]: https://github.com/grow1023/hue-skill/commits/main
