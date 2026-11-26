@@ -3,7 +3,7 @@
   "repoType": "plugin",
   "mode": "baseline",
   "baselineCommit": null,
-  "reviewedHead": null,
+  "reviewedHead": "22900e38c1abd776f2b0fa2150116ce833919235",
   "references": [
     {
       "repo": "openhue/openhue-cli",
