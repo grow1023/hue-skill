@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "repoType": "plugin",
+  "mode": "baseline",
+  "baselineCommit": null,
+  "reviewedHead": null,
+  "references": [
+    {
+      "repo": "openhue/openhue-cli",
+      "commit": "e357e2bf24e8908d1a6040d5a396a0067a6a3f59",
+      "inspected": [
+        "README.md",
+        "cmd/set/set_light.go",
+        "cmd/set/set_room.go",
+        "cmd/set/set_scene.go",
+        "cmd/set/common.go",
+        "cmd/setup/config.go"
+      ],
+      "adopted": [
+        "Command examples and flag ranges taken from the cobra definitions (brightness 0 to 100, temperature 153 to 500 mirek), so SKILL.md matches the real flags.",
+        "The Homebrew tap install path and the `openhue setup` pairing step as the prerequisite, instead of a second pairing implementation.",
+        "A note in the README that openhue-cli ships its own agent skill, so a reader can select the smaller tool."
+      ],
+      "rejected": [
+        "Build, CodeQL and coverage badges at the top of the README: this repository has no CI run to show.",
+        "A shell helper that starts a model for each request: this repository gives the agent a plain command and adds no model call.",
+        "Scene create, export and schedule documentation: those belong to openhue-cli and this repository passes the arguments through."
+      ]
+    },
+    {
+      "repo": "blader/humanizer",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "inspected": [
+        "README.md",
+        "SKILL.md",
+        ".github/workflows/validate.yml"
+      ],
+      "adopted": [
+        "One SKILL.md at the repository root with a frontmatter description that says when to use the skill.",
+        "An install path that puts the repository directly in the skills folder."
+      ],
+      "rejected": [
+        "Star and install badges and a sponsor line at the top of the README: this repository shows no popularity signals.",
+        "Plugin marketplace manifests for several agents: this repository has one skill and was tested in Claude Code only.",
+        "A CI workflow that installs external packages: this repository has no workflow yet, and the gate is a local script."
+      ]
+    }
+  ],
+  "reproducibility": {
+    "prerequisites": [
+      "git",
+      "bash",
+      "curl",
+      "ssh",
+      "openhue CLI (the author ran 0.23 on macOS)",
+      "a Philips Hue Bridge for light changes"
+    ],
+    "install": {
+      "command": "git clone https://github.com/grow1023/hue-skill \"$HOME/.claude/skills/hue\"",
+      "status": "unverified",
+      "evidence": "",
+      "reason": "The remote repository did not exist when this record was written."
+    },
+    "test": {
+      "command": "bash gates/verify_hue.sh",
+      "status": "verified",
+      "evidence": "Exit 0 with the line \"PASS verify_hue (route=relay)\" on macOS, on a network without the bridge.",
+      "reason": ""
+    }
+  },
+  "ci": {
+    "workflows": [],
+    "remote": "unverified",
+    "runUrl": "",
+    "runSha": ""
+  },
+  "license": {
+    "status": "present",
+    "file": "LICENSE",
+    "attribution": []
+  },
+  "privacy": {
+    "gaps": []
+  },
+  "diffReview": null,
+  "readiness": {
+    "verified": [
+      "gate: gates/verify_hue.sh exit 0",
+      "relay route: openhue version answered through the relay host",
+      "argument quoting on the relay route"
+    ],
+    "unverified": [
+      "ci",
+      "install from the remote repository",
+      "a change to a real light (the bridge was not paired)",
+      "local route on the bridge network",
+      "Linux"
+    ],
+    "blocked": []
+  }
+}

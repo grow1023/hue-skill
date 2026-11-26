@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "evidence": [
+    {
+      "id": "ev-routes",
+      "path": "SKILL.md",
+      "lines": [
+        13,
+        21
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-procedure",
+      "path": "SKILL.md",
+      "lines": [
+        23,
+        29
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-commands",
+      "path": "SKILL.md",
+      "lines": [
+        31,
+        39
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-pairing",
+      "path": "SKILL.md",
+      "lines": [
+        41,
+        48
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-limits",
+      "path": "SKILL.md",
+      "lines": [
+        50,
+        54
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-route-code",
+      "path": "bin/hue",
+      "lines": [
+        12,
+        15
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-quote",
+      "path": "bin/hue",
+      "lines": [
+        16,
+        16
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-relay-cfg",
+      "path": "bin/hue",
+      "lines": [
+        7,
+        10
+      ],
+      "status": "code-verified"
+    },
+    {
+      "id": "ev-dispatch",
+      "path": "bin/hue",
+      "lines": [
+        35,
+        38
+      ],
+      "status": "code-verified"
+    },
+    {
+      "id": "ev-selftest",
+      "path": "bin/hue",
+      "lines": [
+        27,
+        32
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-gate",
+      "path": "gates/verify_hue.sh",
+      "lines": [
+        1,
+        16
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-license",
+      "path": "LICENSE",
+      "lines": [
+        1,
+        3
+      ],
+      "status": "documented"
+    }
+  ],
+  "claims": {
+    "one-command": [
+      "ev-route-code",
+      "ev-dispatch"
+    ],
+    "no-open-port": [
+      "ev-limits",
+      "ev-relay-cfg"
+    ],
+    "agent-procedure": [
+      "ev-procedure",
+      "ev-commands"
+    ],
+    "probe": [
+      "ev-route-code"
+    ],
+    "choose": [
+      "ev-route-code",
+      "ev-relay-cfg",
+      "ev-dispatch"
+    ],
+    "run": [
+      "ev-dispatch",
+      "ev-quote"
+    ],
+    "uc-plain": [
+      "ev-procedure",
+      "ev-commands"
+    ],
+    "uc-away": [
+      "ev-routes",
+      "ev-dispatch"
+    ],
+    "uc-script": [
+      "ev-dispatch"
+    ],
+    "lim-bridge": [
+      "ev-pairing"
+    ],
+    "lim-relay": [
+      "ev-routes",
+      "ev-relay-cfg"
+    ],
+    "lim-one": [
+      "ev-relay-cfg"
+    ],
+    "lim-privacy": [
+      "ev-limits",
+      "ev-gate"
+    ],
+    "ver-gate": [
+      "ev-gate",
+      "ev-selftest"
+    ],
+    "ver-relay": [
+      "ev-route-code",
+      "ev-quote"
+    ],
+    "ver-not": [
+      "ev-commands",
+      "ev-dispatch"
+    ],
+    "quickstart": [
+      "ev-gate",
+      "ev-pairing",
+      "ev-routes"
+    ]
+  }
+}

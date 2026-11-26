@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 1,
+  "locales": [
+    "en",
+    "ko",
+    "ja",
+    "zh"
+  ],
+  "visualLocales": [
+    "en",
+    "ko",
+    "ja",
+    "zh"
+  ],
+  "project": {
+    "name": "hue-skill",
+    "version": "0.1.0",
+    "license": "MIT",
+    "summary": {
+      "en": "A Claude Code skill that controls Philips Hue lights in plain language. It finds a route to your Hue Bridge by itself: directly on your home network, or through a computer at home when you are away.",
+      "ko": "말로 필립스 휴 조명을 제어하는 Claude Code 스킬입니다. Hue 브리지로 가는 길을 스스로 고릅니다. 집 안에서는 브리지에 직접 요청하고, 집 밖에서는 집에 있는 컴퓨터를 거칩니다.",
+      "ja": "Philips Hue の照明を言葉で操作する Claude Code スキルです。Hue Bridge までの経路を自動で選びます。家の中では Bridge に直接つなぎ、外出先では自宅のコンピューターを経由します。",
+      "zh": "用自然语言控制 Philips Hue 灯光的 Claude Code 技能。它会自行选择通往 Hue Bridge 的路径：在家时直接连接 Bridge，外出时经由家中的一台电脑。"
+    }
+  },
+  "evidence": [
+    {
+      "id": "ev-routes",
+      "path": "SKILL.md",
+      "lines": [
+        13,
+        21
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-procedure",
+      "path": "SKILL.md",
+      "lines": [
+        23,
+        29
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-commands",
+      "path": "SKILL.md",
+      "lines": [
+        31,
+        39
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-pairing",
+      "path": "SKILL.md",
+      "lines": [
+        41,
+        48
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-limits",
+      "path": "SKILL.md",
+      "lines": [
+        50,
+        54
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "ev-route-code",
+      "path": "bin/hue",
+      "lines": [
+        12,
+        15
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-quote",
+      "path": "bin/hue",
+      "lines": [
+        16,
+        16
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-relay-cfg",
+      "path": "bin/hue",
+      "lines": [
+        7,
+        10
+      ],
+      "status": "code-verified"
+    },
+    {
+      "id": "ev-dispatch",
+      "path": "bin/hue",
+      "lines": [
+        35,
+        38
+      ],
+      "status": "code-verified"
+    },
+    {
+      "id": "ev-selftest",
+      "path": "bin/hue",
+      "lines": [
+        27,
+        32
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-gate",
+      "path": "gates/verify_hue.sh",
+      "lines": [
+        1,
+        16
+      ],
+      "status": "execution-verified"
+    },
+    {
+      "id": "ev-license",
+      "path": "LICENSE",
+      "lines": [
+        1,
+        3
+      ],
+      "status": "documented"
+    }
+  ],
+  "benefits": [
+    {
+      "id": "one-command",
+      "evidence": [
+        "ev-route-code",
+        "ev-dispatch"
+      ],
+      "title": {
+        "en": "One command at home and away",
+        "ko": "집 안과 밖에서 같은 명령",
+        "ja": "家でも外でも同じコマンド",
+        "zh": "在家和外出用同一条命令"
+      },
+      "body": {
+        "en": "`hue` checks whether the bridge answers on the current network. If it does, `openhue` runs on this computer. If it does not, `hue` runs the same command on your relay host over SSH. You type the same command in both cases.",
+        "ko": "`hue`는 지금 네트워크에서 브리지가 응답하는지 먼저 확인합니다. 응답하면 이 컴퓨터에서 `openhue`를 실행합니다. 응답하지 않으면 같은 명령을 SSH로 중계 컴퓨터에서 실행합니다. 두 경우 모두 입력하는 명령은 같습니다.",
+        "ja": "`hue` は今のネットワークで Bridge が応答するかを確認します。応答すればこのコンピューターで `openhue` を実行します。応答しなければ、同じコマンドを SSH で中継ホスト上で実行します。どちらの場合も入力するコマンドは同じです。",
+        "zh": "`hue` 先检查 Bridge 在当前网络中是否有响应。有响应时，在本机运行 `openhue`。没有响应时，通过 SSH 在中继主机上运行同一条命令。两种情况下输入的命令相同。"
+      }
+    },
+    {
+      "id": "no-open-port",
+      "evidence": [
+        "ev-limits",
+        "ev-relay-cfg"
+      ],
+      "title": {
+        "en": "No port opened to the internet",
+        "ko": "인터넷에 포트를 열지 않음",
+        "ja": "インターネットにポートを開けない",
+        "zh": "不向互联网开放端口"
+      },
+      "body": {
+        "en": "Remote access uses SSH to a computer you already own, for example over Tailscale. The skill does not forward a bridge port and does not use the Hue cloud API. The bridge key stays in the `openhue` config file on each computer.",
+        "ko": "집 밖에서는 이미 가지고 있는 컴퓨터에 SSH로 접속합니다. Tailscale 같은 사설 연결을 쓰면 됩니다. 이 스킬은 브리지 포트를 외부에 열지 않고 Hue 클라우드 API도 쓰지 않습니다. 브리지 키는 각 컴퓨터의 `openhue` 설정 파일에만 남습니다.",
+        "ja": "外出先からは、すでに持っているコンピューターへ SSH で接続します。Tailscale などの閉じた接続が使えます。このスキルは Bridge のポートを外部に公開せず、Hue のクラウド API も使いません。Bridge のキーは各コンピューターの `openhue` 設定ファイルにだけ残ります。",
+        "zh": "远程访问通过 SSH 连接你已有的电脑，例如经由 Tailscale。本技能不转发 Bridge 端口，也不使用 Hue 云端 API。Bridge 密钥只保存在每台电脑的 `openhue` 配置文件中。"
+      }
+    },
+    {
+      "id": "agent-procedure",
+      "evidence": [
+        "ev-procedure",
+        "ev-commands"
+      ],
+      "title": {
+        "en": "A fixed procedure for the agent",
+        "ko": "에이전트가 따르는 정해진 절차",
+        "ja": "エージェントが従う決まった手順",
+        "zh": "代理遵循的固定流程"
+      },
+      "body": {
+        "en": "SKILL.md tells Claude to read the room, light and scene names first, to use only those names, and to read the state again after a change. This prevents a guessed room name and gives you a report of the actual result.",
+        "ko": "SKILL.md는 Claude에게 방, 조명, 장면 이름을 먼저 읽고, 읽은 이름만 쓰고, 바꾼 뒤에 상태를 다시 읽으라고 지시합니다. 그래서 방 이름을 짐작해서 쓰는 일을 막고, 실제 결과를 보고받을 수 있습니다.",
+        "ja": "SKILL.md は Claude に、部屋・照明・シーンの名前を先に読み、読んだ名前だけを使い、変更後に状態をもう一度読むよう指示します。これにより部屋名の当て推量を防ぎ、実際の結果の報告を受けられます。",
+        "zh": "SKILL.md 要求 Claude 先读取房间、灯和场景的名称，只使用读到的名称，并在更改后再次读取状态。这样可以避免猜测房间名，并让你得到实际结果的报告。"
+      }
+    }
+  ],
+  "quickstart": {
+    "commands": [
+      "brew install openhue/cli/openhue-cli",
+      "git clone https://github.com/grow1023/hue-skill ~/.claude/skills/hue",
+      "openhue setup",
+      "bash ~/.claude/skills/hue/gates/verify_hue.sh",
+      "~/.claude/skills/hue/bin/hue status"
+    ],
+    "prerequisites": {
+      "en": "A Philips Hue Bridge, macOS with bash, curl and ssh (Linux is not tested), and the openhue CLI. Enter these commands in a terminal. Run `openhue setup` on your home network and press the bridge button when it asks. For use away from home you also need a computer on the bridge network that stays on, has `openhue` paired, and accepts your SSH key. Put its SSH host name in `HUE_RELAY`. The install command for openhue comes from the openhue project; check its README if it changes.",
+      "ko": "Philips Hue 브리지, bash·curl·ssh가 있는 macOS(Linux에서는 시험하지 않았습니다), openhue CLI가 필요합니다. 아래 명령은 터미널에 입력합니다. `openhue setup`은 집 네트워크에서 실행하고, 안내가 나오면 브리지 버튼을 누릅니다. 집 밖에서 쓰려면 브리지와 같은 네트워크에 항상 켜져 있는 컴퓨터가 하나 더 필요합니다. 그 컴퓨터에도 `openhue`를 연결해 두고 SSH 키로 접속할 수 있어야 하며, SSH 호스트 이름을 `HUE_RELAY`에 넣습니다. openhue 설치 명령은 openhue 프로젝트의 것이므로, 바뀌었으면 그쪽 README를 확인해 주십시오.",
+      "ja": "Philips Hue Bridge、bash・curl・ssh がある macOS（Linux では未テスト）、openhue CLI が必要です。以下のコマンドはターミナルに入力します。`openhue setup` は自宅のネットワークで実行し、案内が出たら Bridge のボタンを押します。外出先で使うには、Bridge と同じネットワークで常時起動しているコンピューターがもう 1 台必要です。そのコンピューターでも `openhue` をペアリングし、SSH キーで接続できるようにして、SSH ホスト名を `HUE_RELAY` に設定します。openhue のインストールコマンドは openhue プロジェクトのものです。変わっていた場合はそちらの README を確認してください。",
+      "zh": "需要 Philips Hue Bridge、带有 bash、curl 和 ssh 的 macOS（尚未在 Linux 上测试），以及 openhue CLI。以下命令在终端中输入。`openhue setup` 要在家中网络上运行，出现提示时按下 Bridge 按钮。若要在外使用，还需要一台与 Bridge 处于同一网络、始终开机的电脑。那台电脑也要完成 `openhue` 配对并能用 SSH 密钥登录，然后把它的 SSH 主机名写入 `HUE_RELAY`。openhue 的安装命令来自 openhue 项目，如有变化请查看该项目的 README。"
+    },
+    "expected": {
+      "en": "The gate prints `PASS verify_hue` with the route it found. `hue status` prints the route (`local`, `relay` or `none`) and whether the config and the relay host are present. After that, ask Claude Code to change a light, or run `hue get room`.",
+      "ko": "검사 스크립트가 찾은 경로와 함께 `PASS verify_hue`를 출력합니다. `hue status`는 경로(`local`, `relay`, `none`)와 설정 파일, 중계 컴퓨터의 상태를 출력합니다. 그다음에는 Claude Code에 조명을 바꿔 달라고 말하거나 `hue get room`을 실행하면 됩니다.",
+      "ja": "ゲートは見つけた経路とともに `PASS verify_hue` を出力します。`hue status` は経路（`local`、`relay`、`none`）と、設定ファイルおよび中継ホストの状態を出力します。その後は Claude Code に照明の変更を頼むか、`hue get room` を実行します。",
+      "zh": "检查脚本会输出 `PASS verify_hue` 以及找到的路径。`hue status` 输出路径（`local`、`relay` 或 `none`）以及配置文件和中继主机的状态。之后可以让 Claude Code 更改灯光，或运行 `hue get room`。"
+    },
+    "evidence": [
+      "ev-gate",
+      "ev-pairing",
+      "ev-routes"
+    ]
+  },
+  "howItWorks": {
+    "layout": "flow",
+    "intro": {
+      "en": "Each `hue` call makes one decision and then passes your arguments to `openhue` without change. The relay branch runs only when the bridge does not answer on the current network and a relay host is set.",
+      "ko": "`hue`는 호출될 때마다 한 가지를 판단한 뒤, 받은 인자를 그대로 `openhue`에 넘깁니다. 중계 경로는 지금 네트워크에서 브리지가 응답하지 않고 중계 컴퓨터가 지정되어 있을 때만 실행됩니다.",
+      "ja": "`hue` は呼び出されるたびに 1 つの判断を行い、受け取った引数をそのまま `openhue` に渡します。中継の経路は、今のネットワークで Bridge が応答せず、中継ホストが設定されている場合にだけ実行されます。",
+      "zh": "每次调用 `hue` 时，它先做一个判断，然后把参数原样交给 `openhue`。只有当 Bridge 在当前网络中没有响应且已设置中继主机时，才会走中继路径。"
+    },
+    "steps": [
+      {
+        "id": "probe",
+        "evidence": [
+          "ev-route-code"
+        ],
+        "title": {
+          "en": "Check the bridge",
+          "ko": "브리지 확인",
+          "ja": "Bridge を確認",
+          "zh": "检查 Bridge"
+        },
+        "body": {
+          "en": "`hue` reads the bridge address from the local `openhue` config and asks the bridge for its public config, with a 1 second limit.",
+          "ko": "`hue`는 이 컴퓨터의 `openhue` 설정에서 브리지 주소를 읽고, 1초 제한으로 브리지에 공개 설정을 요청합니다.",
+          "ja": "`hue` はこのコンピューターの `openhue` 設定から Bridge のアドレスを読み、1 秒の制限で Bridge に公開設定を問い合わせます。",
+          "zh": "`hue` 从本机的 `openhue` 配置中读取 Bridge 地址，并在 1 秒时限内向 Bridge 请求其公开配置。"
+        }
+      },
+      {
+        "id": "choose",
+        "evidence": [
+          "ev-route-code",
+          "ev-relay-cfg",
+          "ev-dispatch"
+        ],
+        "title": {
+          "en": "Select the route",
+          "ko": "경로 선택",
+          "ja": "経路を選ぶ",
+          "zh": "选择路径"
+        },
+        "body": {
+          "en": "If the bridge answers, the route is `local`. If not, and the relay host answers over SSH, the route is `relay`. If neither works, `hue` stops with exit code 3 and does not try again.",
+          "ko": "브리지가 응답하면 경로는 `local`입니다. 응답하지 않는데 중계 컴퓨터가 SSH로 응답하면 `relay`입니다. 둘 다 안 되면 `hue`는 종료 코드 3으로 멈추고 다시 시도하지 않습니다.",
+          "ja": "Bridge が応答すれば経路は `local` です。応答せず、中継ホストが SSH で応答すれば `relay` です。どちらも使えない場合、`hue` は終了コード 3 で止まり、再試行しません。",
+          "zh": "Bridge 有响应时，路径为 `local`。Bridge 无响应而中继主机通过 SSH 有响应时，路径为 `relay`。两者都不可用时，`hue` 以退出码 3 停止，不再重试。"
+        }
+      },
+      {
+        "id": "run",
+        "evidence": [
+          "ev-dispatch",
+          "ev-quote"
+        ],
+        "title": {
+          "en": "Run openhue",
+          "ko": "openhue 실행",
+          "ja": "openhue を実行",
+          "zh": "运行 openhue"
+        },
+        "body": {
+          "en": "On the local route `openhue` runs here. On the relay route `hue` quotes every argument and runs `openhue` on the relay host. The SSH connection stays open for 2 minutes for the next command.",
+          "ko": "직접 경로에서는 이 컴퓨터에서 `openhue`가 실행됩니다. 중계 경로에서는 `hue`가 인자를 하나씩 따옴표 처리한 뒤 중계 컴퓨터에서 `openhue`를 실행합니다. SSH 연결은 다음 명령을 위해 2분 동안 유지됩니다.",
+          "ja": "直接の経路では、このコンピューターで `openhue` が実行されます。中継の経路では、`hue` が引数を 1 つずつクォートしてから中継ホストで `openhue` を実行します。SSH 接続は次のコマンドのために 2 分間保持されます。",
+          "zh": "走本地路径时，`openhue` 在本机运行。走中继路径时，`hue` 会对每个参数加引号，然后在中继主机上运行 `openhue`。SSH 连接会保留 2 分钟，供下一条命令使用。"
+        }
+      }
+    ]
+  },
+  "useCases": [
+    {
+      "id": "uc-plain",
+      "evidence": [
+        "ev-procedure",
+        "ev-commands"
+      ],
+      "title": {
+        "en": "Ask in plain language",
+        "ko": "말로 부탁하기",
+        "ja": "言葉で頼む",
+        "zh": "用自然语言提出请求"
+      },
+      "body": {
+        "en": "Say \"set the living room to 40 percent\" in Claude Code. The skill reads the room names and runs `hue set room \"<room>\" --on --brightness 40`.",
+        "ko": "Claude Code에 \"거실을 40퍼센트로 해 줘\"라고 말합니다. 스킬이 방 이름을 읽은 뒤 `hue set room \"<room>\" --on --brightness 40`을 실행합니다.",
+        "ja": "Claude Code に「リビングを 40 パーセントにして」と伝えます。スキルが部屋の名前を読み、`hue set room \"<room>\" --on --brightness 40` を実行します。",
+        "zh": "在 Claude Code 中说“把客厅调到 40%”。技能会读取房间名称，然后运行 `hue set room \"<room>\" --on --brightness 40`。"
+      }
+    },
+    {
+      "id": "uc-away",
+      "evidence": [
+        "ev-routes",
+        "ev-dispatch"
+      ],
+      "title": {
+        "en": "Turn lights off from outside",
+        "ko": "밖에서 조명 끄기",
+        "ja": "外出先から照明を消す",
+        "zh": "在外面关灯"
+      },
+      "body": {
+        "en": "On another network, the same request goes through your relay host. You do not change a setting when you leave home.",
+        "ko": "다른 네트워크에 있을 때는 같은 요청이 중계 컴퓨터를 거쳐 갑니다. 집을 나설 때 설정을 바꿀 필요가 없습니다.",
+        "ja": "別のネットワークにいるときは、同じ依頼が中継ホストを経由します。外出時に設定を変える必要はありません。",
+        "zh": "处于其他网络时，同样的请求会经由中继主机。离开家时不需要更改任何设置。"
+      }
+    },
+    {
+      "id": "uc-script",
+      "evidence": [
+        "ev-dispatch"
+      ],
+      "title": {
+        "en": "Use it in a script or a hook",
+        "ko": "스크립트나 훅에서 쓰기",
+        "ja": "スクリプトやフックで使う",
+        "zh": "在脚本或钩子中使用"
+      },
+      "body": {
+        "en": "`hue` is a plain command, so a shell script or a Claude Code hook can call it, for example to change a light when a long job ends.",
+        "ko": "`hue`는 일반 명령이어서 셸 스크립트나 Claude Code 훅에서 호출할 수 있습니다. 예를 들어 긴 작업이 끝났을 때 조명을 바꿀 수 있습니다.",
+        "ja": "`hue` は通常のコマンドなので、シェルスクリプトや Claude Code のフックから呼び出せます。たとえば長い作業が終わったときに照明を変えられます。",
+        "zh": "`hue` 是普通命令，可以在 shell 脚本或 Claude Code 钩子中调用，例如在长任务结束时改变灯光。"
+      }
+    }
+  ],
+  "limitations": [
+    {
+      "id": "lim-bridge",
+      "evidence": [
+        "ev-pairing"
+      ],
+      "body": {
+        "en": "You need a Hue Bridge. Bluetooth-only bulbs do not work. A person must press the bridge button one time for each computer that runs `openhue`.",
+        "ko": "Hue 브리지가 있어야 합니다. 블루투스만 되는 전구는 쓸 수 없습니다. `openhue`를 실행하는 컴퓨터마다 사람이 브리지 버튼을 한 번 눌러야 합니다.",
+        "ja": "Hue Bridge が必要です。Bluetooth のみの電球は使えません。`openhue` を実行するコンピューターごとに、人が Bridge のボタンを 1 回押す必要があります。",
+        "zh": "必须有 Hue Bridge。仅支持蓝牙的灯泡无法使用。每台运行 `openhue` 的电脑都需要有人按一次 Bridge 按钮。"
+      }
+    },
+    {
+      "id": "lim-relay",
+      "evidence": [
+        "ev-routes",
+        "ev-relay-cfg"
+      ],
+      "body": {
+        "en": "Away from home you need your own always-on computer on the bridge network and a private path to it, such as Tailscale or a VPN. This skill does not set that up. The relay route adds `/opt/homebrew/bin` and `/usr/local/bin` to the remote PATH and expects `openhue` there or on the default PATH.",
+        "ko": "집 밖에서 쓰려면 브리지 네트워크에 항상 켜져 있는 본인 컴퓨터와, 거기까지 가는 사설 연결(Tailscale이나 VPN)이 있어야 합니다. 이 스킬은 그 연결을 만들어 주지 않습니다. 중계 경로는 원격 PATH에 `/opt/homebrew/bin`과 `/usr/local/bin`을 더하며, `openhue`가 그곳이나 기본 PATH에 있어야 합니다.",
+        "ja": "外出先で使うには、Bridge のネットワークで常時起動している自分のコンピューターと、そこまでの閉じた接続（Tailscale や VPN）が必要です。このスキルはその接続を用意しません。中継の経路はリモートの PATH に `/opt/homebrew/bin` と `/usr/local/bin` を追加し、`openhue` がそこか既定の PATH にあることを前提とします。",
+        "zh": "在外使用时，需要一台位于 Bridge 网络中、始终开机的自有电脑，以及通往它的私有连接（如 Tailscale 或 VPN）。本技能不负责建立该连接。中继路径会在远程 PATH 中加入 `/opt/homebrew/bin` 和 `/usr/local/bin`，并要求 `openhue` 位于这些目录或默认 PATH 中。"
+      }
+    },
+    {
+      "id": "lim-one",
+      "evidence": [
+        "ev-relay-cfg"
+      ],
+      "body": {
+        "en": "One bridge and one relay host. The local check reads the first IPv4 address in the `openhue` config file.",
+        "ko": "브리지 하나와 중계 컴퓨터 하나만 다룹니다. 직접 경로 확인은 `openhue` 설정 파일에서 처음 나오는 IPv4 주소를 읽습니다.",
+        "ja": "Bridge 1 台と中継ホスト 1 台だけを扱います。直接経路の確認は、`openhue` 設定ファイルで最初に出てくる IPv4 アドレスを読みます。",
+        "zh": "只支持一个 Bridge 和一台中继主机。本地检查读取 `openhue` 配置文件中出现的第一个 IPv4 地址。"
+      }
+    },
+    {
+      "id": "lim-privacy",
+      "evidence": [
+        "ev-limits",
+        "ev-gate"
+      ],
+      "body": {
+        "en": "The bridge key gives control of your lights. It stays in `~/.openhue/config.yaml` on each computer. Do not copy it into this folder; the gate fails if it finds a key-like string here. The skill sends nothing to a cloud service. Lights change a real room, so SKILL.md tells the agent to state the target before a change to all lights.",
+        "ko": "브리지 키가 있으면 조명을 제어할 수 있습니다. 키는 각 컴퓨터의 `~/.openhue/config.yaml`에 남습니다. 이 폴더로 복사하지 마십시오. 키처럼 보이는 문자열이 이 폴더에 있으면 검사가 실패합니다. 이 스킬은 클라우드 서비스로 아무것도 보내지 않습니다. 조명은 실제 방을 바꾸므로, SKILL.md는 모든 조명을 바꾸기 전에 대상을 먼저 말하라고 에이전트에게 지시합니다.",
+        "ja": "Bridge のキーがあれば照明を操作できます。キーは各コンピューターの `~/.openhue/config.yaml` に残ります。このフォルダーにコピーしないでください。キーのような文字列がこのフォルダーにあるとゲートが失敗します。このスキルはクラウドサービスに何も送信しません。照明は実際の部屋を変えるため、SKILL.md はすべての照明を変更する前に対象を述べるようエージェントに指示します。",
+        "zh": "Bridge 密钥可以控制你的灯光。它保存在每台电脑的 `~/.openhue/config.yaml` 中。不要把它复制到本文件夹；如果检查脚本在这里发现类似密钥的字符串，检查会失败。本技能不向任何云服务发送数据。灯光会改变真实的房间，因此 SKILL.md 要求代理在更改全部灯光之前先说明目标。"
+      }
+    }
+  ],
+  "verification": [
+    {
+      "id": "ver-gate",
+      "status": "execution-verified",
+      "evidence": [
+        "ev-gate",
+        "ev-selftest"
+      ],
+      "body": {
+        "en": "The gate `gates/verify_hue.sh` ran and exited 0. It checks the script syntax, the self-test, the route output, the SKILL.md frontmatter and that no key-like string is in the folder.",
+        "ko": "검사 스크립트 `gates/verify_hue.sh`를 실행했고 종료 코드 0으로 끝났습니다. 스크립트 문법, 자체 시험, 경로 출력, SKILL.md 머리말, 폴더에 키처럼 보이는 문자열이 없는지를 확인합니다.",
+        "ja": "ゲート `gates/verify_hue.sh` を実行し、終了コード 0 で終わりました。スクリプトの構文、セルフテスト、経路の出力、SKILL.md のフロントマター、フォルダーにキーのような文字列がないことを確認します。",
+        "zh": "已运行检查脚本 `gates/verify_hue.sh`，退出码为 0。它检查脚本语法、自测、路径输出、SKILL.md 的头部信息，以及文件夹中没有类似密钥的字符串。"
+      }
+    },
+    {
+      "id": "ver-relay",
+      "status": "execution-verified",
+      "evidence": [
+        "ev-route-code",
+        "ev-quote"
+      ],
+      "body": {
+        "en": "On a network without the bridge, `hue` selected the relay route and `openhue version` answered through the relay host. An argument with a space, a semicolon and a shell command reached the remote `openhue` as one argument and did not run.",
+        "ko": "브리지가 없는 네트워크에서 `hue`가 중계 경로를 골랐고, 중계 컴퓨터를 거쳐 `openhue version`이 응답했습니다. 공백, 세미콜론, 셸 명령이 든 인자는 원격 `openhue`에 인자 하나로 전달되었고 실행되지 않았습니다.",
+        "ja": "Bridge のないネットワークで `hue` は中継の経路を選び、中継ホスト経由で `openhue version` が応答しました。空白、セミコロン、シェルコマンドを含む引数は、リモートの `openhue` に 1 つの引数として渡り、実行されませんでした。",
+        "zh": "在没有 Bridge 的网络中，`hue` 选择了中继路径，`openhue version` 经由中继主机返回了结果。包含空格、分号和 shell 命令的参数作为单个参数传给了远程 `openhue`，没有被执行。"
+      }
+    },
+    {
+      "id": "ver-not",
+      "status": "documented",
+      "evidence": [
+        "ev-commands",
+        "ev-dispatch"
+      ],
+      "body": {
+        "en": "Not tested yet: a change to a real light, and the local route on the bridge network. The command examples follow the openhue-cli source, and were not run against a bridge.",
+        "ko": "아직 시험하지 않은 것: 실제 조명을 바꾸는 동작과, 브리지 네트워크에서의 직접 경로입니다. 명령 예시는 openhue-cli 소스를 따랐으며, 브리지를 상대로 실행해 보지는 않았습니다.",
+        "ja": "まだテストしていないもの: 実際の照明の変更と、Bridge のネットワークでの直接経路です。コマンド例は openhue-cli のソースに従っており、Bridge に対しては実行していません。",
+        "zh": "尚未测试：对真实灯光的更改，以及在 Bridge 网络中的本地路径。命令示例依据 openhue-cli 源码编写，未在 Bridge 上实际运行。"
+      }
+    }
+  ],
+  "next": {
+    "en": "Read `SKILL.md` for the procedure the agent follows, and `bin/hue` for the route logic (about 40 lines). The light commands themselves belong to openhue-cli (https://github.com/openhue/openhue-cli). openhue-cli also ships its own agent skill for light control. If you only use the lights on your home network, that skill is enough. This repository adds the choice between the local route and the relay route.",
+    "ko": "에이전트가 따르는 절차는 `SKILL.md`에, 경로를 고르는 방식은 `bin/hue`(약 40줄)에 있습니다. 조명 명령 자체는 openhue-cli(https://github.com/openhue/openhue-cli)의 것입니다. openhue-cli도 조명 제어용 에이전트 스킬을 직접 제공합니다. 집 네트워크 안에서만 쓴다면 그 스킬로 충분합니다. 이 저장소가 더하는 것은 직접 경로와 중계 경로 가운데 하나를 고르는 부분입니다.",
+    "ja": "エージェントが従う手順は `SKILL.md` に、経路を選ぶ仕組みは `bin/hue`（約 40 行）にあります。照明のコマンド自体は openhue-cli（https://github.com/openhue/openhue-cli）のものです。 openhue-cli も照明操作用のエージェントスキルを提供しています。自宅のネットワーク内だけで使うなら、そのスキルで十分です。このリポジトリが加えるのは、直接の経路と中継の経路のどちらかを選ぶ部分です。",
+    "zh": "代理遵循的流程见 `SKILL.md`，路径选择逻辑见 `bin/hue`（约 40 行）。灯光命令本身属于 openhue-cli（https://github.com/openhue/openhue-cli）。 openhue-cli 也自带用于控制灯光的代理技能。如果只在家中网络内使用，那个技能已经足够。本仓库增加的是在本地路径和中继路径之间进行选择的部分。"
+  }
+}

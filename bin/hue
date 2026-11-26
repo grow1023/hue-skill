@@ -1,0 +1,39 @@
+#!/bin/bash
+# hue: run openhue where the Hue Bridge is reachable.
+# Route "local": this Mac is on the bridge LAN. Route "relay": SSH to a Mac at home (Tailscale).
+# Relay host: env HUE_RELAY, or the first line of ~/.config/hue-skill/relay.
+# ponytail: one relay host and one bridge. Add a host list when a second home or bridge exists.
+set -u
+RELAY="${HUE_RELAY:-$(head -1 "$HOME/.config/hue-skill/relay" 2>/dev/null)}"
+CFG="${HUE_CFG:-$HOME/.openhue/config.yaml}"
+SSH=(ssh -o BatchMode=yes -o ConnectTimeout=6 -o ControlMaster=auto -o ControlPersist=120 -o "ControlPath=$HOME/.ssh/cm-hue-%C")
+REMOTE='PATH=/opt/homebrew/bin:/usr/local/bin:$PATH openhue'
+
+bridge_ip() { [ -f "$CFG" ] && grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}' "$CFG" | head -1; }
+local_ok() { local ip; ip=$(bridge_ip); [ -n "$ip" ] && curl -sk -m 1 "https://$ip/api/0/config" | grep -qi bridgeid; }
+relay_ok() { [ -n "$RELAY" ] && "${SSH[@]}" "$RELAY" "$REMOTE version" >/dev/null 2>&1; }
+route() { if local_ok; then echo local; elif relay_ok; then echo relay; else echo none; fi; }
+quote() { local out="" a; for a in "$@"; do out+=$(printf '%q ' "$a"); done; printf '%s' "$out"; }
+
+case "${1:-}" in
+  ""|-h|--help) echo "usage: hue route | status | selftest | <openhue arguments>   (relay host: ${RELAY:-not set})"; exit 0 ;;
+  route) route; exit 0 ;;
+  status)
+    r=$(route); echo "route: $r"
+    echo "local config: $([ -f "$CFG" ] && echo present || echo absent)"
+    echo "relay ${RELAY:-(not set)}: $(relay_ok && echo reachable || echo unreachable)"
+    [ "$r" = relay ] && echo "relay paired: $("${SSH[@]}" "$RELAY" 'test -f ~/.openhue/config.yaml' && echo yes || echo no)"
+    [ "$r" != none ]; exit ;;
+  selftest)
+    t=$(mktemp); printf 'bridge: 10.1.2.3\nkey: x\n' > "$t"
+    [ "$(HUE_CFG=$t CFG=$t bridge_ip)" = "10.1.2.3" ] || { echo "FAIL bridge_ip"; rm -f "$t"; exit 1; }
+    rm -f "$t"
+    [ "$(eval "set -- $(quote 'Living Room' 'a;b' '$x')"; echo "$#|$1|$2|$3")" = '3|Living Room|a;b|$x' ] || { echo "FAIL quote"; exit 1; }
+    echo "selftest ok"; exit 0 ;;
+esac
+
+case "$(route)" in
+  local) exec openhue "$@" ;;
+  relay) exec "${SSH[@]}" "$RELAY" "$REMOTE $(quote "$@")" ;;
+  *) echo "hue: no route. The bridge does not answer on this LAN and relay '${RELAY:-not set}' is unreachable." >&2; exit 3 ;;
+esac

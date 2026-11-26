@@ -1,0 +1,16 @@
+#!/bin/bash
+# verify_hue.sh: HARD gate for the hue skill. Exit 0 = pass. Each failure prints FAIL[name].
+set -u
+D="$(cd "$(dirname "$0")/.." && pwd)"; rc=0
+fail() { echo "FAIL[$1]"; rc=1; }
+bash -n "$D/bin/hue" || fail syntax
+[ -x "$D/bin/hue" ] || fail executable
+"$D/bin/hue" selftest >/dev/null || fail selftest
+r=$("$D/bin/hue" route); case "$r" in local|relay|none) ;; *) fail route ;; esac
+head -1 "$D/SKILL.md" | grep -qx -- '---' || fail frontmatter
+grep -q '^name: hue$' "$D/SKILL.md" || fail name
+# No bridge key or config copy may live in the skill folder.
+n=$(grep -rIlE '(key|clientkey|username)[": ]+[A-Za-z0-9-]{24,}' "$D" | wc -l | tr -d ' ')
+[ "$n" = 0 ] || fail secrets
+[ $rc -eq 0 ] && echo "PASS verify_hue (route=$r)"
+exit $rc
