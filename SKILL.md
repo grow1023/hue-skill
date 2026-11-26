@@ -20,6 +20,19 @@ CLI: `~/.claude/skills/hue/bin/hue`
 
 The relay host is a computer on the bridge LAN that stays on and has `openhue`. Set its SSH host name in `HUE_RELAY`, or write it on the first line of `~/.config/hue-skill/relay`. Without a relay host, only the local route works.
 
+## Methods
+
+Select the method from the client. The route selection above applies to each method.
+
+| Method | Use it when | How |
+|---|---|---|
+| CLI | The agent can run a shell command (Claude Code, a script, a hook). | `hue <openhue arguments>` |
+| MCP | The client cannot run a shell command (Claude Desktop, Cursor). | Add the output of `hue mcp-config` to the MCP settings of the client. The client then starts `hue mcp`. |
+| Hue cloud Remote API | No computer stays on at home. | Not included. See Limits. |
+
+In Claude Code, use the CLI method. Do not add the MCP server there, because it gives the same control twice.
+Set `HUE_ROUTE=local` or `HUE_ROUTE=relay` to force a route.
+
 ## Procedure
 
 1. Run `hue status` one time in a session. It is read-only.

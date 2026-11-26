@@ -7,6 +7,7 @@ bash -n "$D/bin/hue" || fail syntax
 [ -x "$D/bin/hue" ] || fail executable
 "$D/bin/hue" selftest >/dev/null || fail selftest
 r=$("$D/bin/hue" route); case "$r" in local|relay|none) ;; *) fail route ;; esac
+"$D/bin/hue" mcp-config | python3 -c 'import json,sys; c=json.load(sys.stdin)["mcpServers"]["hue"]; assert c["args"]==["mcp"] and c["command"].endswith("/bin/hue")' || fail mcp_config
 head -1 "$D/SKILL.md" | grep -qx -- '---' || fail frontmatter
 grep -q '^name: hue$' "$D/SKILL.md" || fail name
 # No bridge key or config copy may live in the skill folder.
