@@ -70,7 +70,7 @@
   },
   "ci": {
     "workflows": [],
-    "remote": "unverified",
+    "remote": "not-configured",
     "runUrl": "",
     "runSha": ""
   },
@@ -85,16 +85,19 @@
   "diffReview": null,
   "readiness": {
     "verified": [
-      "gate: gates/verify_hue.sh exit 0",
-      "relay route: openhue version answered through the relay host",
-      "argument quoting on the relay route"
+      "reproducibility.test",
+      "license",
+      "privacy",
+      "relay-route-openhue-version",
+      "relay-argument-quoting"
     ],
     "unverified": [
+      "reproducibility.install",
       "ci",
-      "install from the remote repository",
-      "a change to a real light (the bridge was not paired)",
-      "local route on the bridge network",
-      "Linux"
+      "real-light-change-bridge-not-paired",
+      "local-route-on-bridge-network",
+      "linux",
+      "translations-ja-zh-native-review"
     ],
     "blocked": []
   }
